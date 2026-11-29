@@ -32,7 +32,6 @@ class FirecrawlProductFetcher
             // Our own fetch can already take 40 of those. So Firecrawl gets 30 seconds, and we wait 35 for its answer.
             $response = Http::withToken(config('services.firecrawl.key'))
                 ->acceptJson()
-                ->connectTimeout(10)
                 ->timeout(35)
                 ->post('https://api.firecrawl.dev/v2/scrape', [
                     'url' => $url,
@@ -54,7 +53,6 @@ class FirecrawlProductFetcher
                             ],
                         ],
                     ]],
-                    'proxy' => 'auto',
                     'location' => ['country' => 'BE'],
                     'timeout' => 30000,
                 ]);
