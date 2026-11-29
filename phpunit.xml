@@ -36,5 +36,6 @@
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TURNSTILE_SITE_KEY" value=""/>
         <env name="TURNSTILE_SECRET_KEY" value=""/>
+        <env name="FIRECRAWL_API_KEY" value=""/>
     </php>
 </phpunit>
