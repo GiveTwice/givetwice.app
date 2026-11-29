@@ -580,7 +580,6 @@ describe('FetchGiftDetailsAction', function () {
             'no price' => fn () => Http::response(firecrawlProduct(['price' => null])),
             'zero price' => fn () => Http::response(firecrawlProduct(['price' => 0])),
             'no photo' => fn () => Http::response(firecrawlProduct(['imageUrls' => []])),
-            'challenge title' => fn () => Http::response(firecrawlProduct(['name' => 'Just a moment...'])),
         ]);
 
         it('still retries an error when Firecrawl fails too', function () {

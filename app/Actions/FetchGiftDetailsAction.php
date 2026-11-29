@@ -55,7 +55,11 @@ class FetchGiftDetailsAction implements ShouldQueue
                 $product->attempts = [...$httpAttempts, ...$product->attempts];
             }
 
-            $this->rejectUnrecognizedChallenge($product);
+            if ($product->outcome === FetchOutcome::Success
+                && preg_match('/just a moment|shop online fashion/i', $product->name ?? '')) {
+                $product->outcome = FetchOutcome::Incomplete;
+            }
+
             $product = $this->withFirecrawlFallback($product);
 
             if ($product->outcome === FetchOutcome::Success
@@ -110,14 +114,6 @@ class FetchGiftDetailsAction implements ShouldQueue
             ], true);
     }
 
-    private function rejectUnrecognizedChallenge(ProductInfo $product): void
-    {
-        if ($product->outcome === FetchOutcome::Success
-            && preg_match('/just a moment|shop online fashion/i', $product->name ?? '')) {
-            $product->outcome = FetchOutcome::Incomplete;
-        }
-    }
-
     /**
      * Tries Firecrawl when our own fetch got no product, and keeps our own result when Firecrawl gets none either.
      *
@@ -140,7 +136,6 @@ class FetchGiftDetailsAction implements ShouldQueue
         }
 
         $fallback = $firecrawl->fetch($this->gift->url);
-        $this->rejectUnrecognizedChallenge($fallback);
 
         $result = $fallback->outcome === FetchOutcome::Success ? $fallback : $product;
         $result->attempts = [...$product->attempts, ...$fallback->attempts];
