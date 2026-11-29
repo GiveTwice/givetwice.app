@@ -500,16 +500,19 @@ describe('FetchGiftDetailsAction', function () {
             ))->once();
         });
 
-        it('turns an error into a finished fetch when Firecrawl succeeds', function () {
+        it('fills the gift from Firecrawl when our own fetch got no product', function (ProductInfo $product) {
             $gift = Gift::factory()->pending()->for(User::factory())->create();
             Http::fake(['api.firecrawl.dev/*' => Http::response(firecrawlProduct([]))]);
 
-            (new FetchGiftDetailsAction($gift))
-                ->setFetcher(mockFetcher(new ProductInfo(outcome: FetchOutcome::Error)))
-                ->handle(mockImageAction());
+            (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher($product))->handle(mockImageAction());
 
             expect($gift->fresh())->fetch_status->toBe('completed')->title->toBe('Product');
-        });
+        })->with([
+            'error' => fn () => new ProductInfo(outcome: FetchOutcome::Error),
+            'incomplete' => fn () => new ProductInfo(outcome: FetchOutcome::Incomplete),
+            'consent without product data' => fn () => new ProductInfo(name: 'Cookie wall', outcome: FetchOutcome::Consent),
+            'unrecognized challenge title' => fn () => new ProductInfo(name: 'Just a moment', outcome: FetchOutcome::Success),
+        ]);
 
         it('does not call Firecrawl when our own fetch settles the gift', function (ProductInfo $product) {
             $gift = Gift::factory()->pending()->for(User::factory())->create();
