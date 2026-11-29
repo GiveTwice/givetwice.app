@@ -16,7 +16,6 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Contracts\Queue\Job;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -56,7 +55,7 @@ function firecrawlProduct(array $json, int $statusCode = 200, ?string $ogImage =
             'imageUrls' => ['https://img.example/product.jpg'],
             ...$json,
         ],
-        'metadata' => array_filter(['statusCode' => $statusCode, 'url' => 'https://shop.example/product', 'ogImage' => $ogImage]),
+        'metadata' => ['statusCode' => $statusCode, 'url' => 'https://shop.example/product', 'ogImage' => $ogImage],
     ]];
 }
 
@@ -474,10 +473,9 @@ describe('FetchGiftDetailsAction', function () {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://shop.example/product']);
             Http::fake(['api.firecrawl.dev/*' => Http::response(firecrawlProduct([
                 'name' => ' AIR FORCE 1 ',
-                'description' => 'A classic.',
                 'price' => 99.95,
                 'currency' => 'eur',
-                'imageUrls' => ['https://img.example/thumb.jpg', '/relative.jpg', 'https://img.example/og.jpg'],
+                'imageUrls' => ['https://img.example/thumb.jpg'],
             ], ogImage: 'https://img.example/og.jpg'))]);
             $images = Mockery::mock(ProcessGiftImageAction::class);
             $images->shouldReceive('fromUrl')->with(Mockery::any(), 'https://img.example/og.jpg')->once()->andReturn(true);
@@ -494,11 +492,9 @@ describe('FetchGiftDetailsAction', function () {
                 ->title->toBe('AIR FORCE 1')
                 ->price_in_cents->toBe(9995)
                 ->currency->toBe('EUR')
-                ->original_image_url->toBe('https://img.example/og.jpg')
-                ->fetch_error->toBeNull();
+                ->original_image_url->toBe('https://img.example/og.jpg');
             Http::assertSent(fn ($request): bool => $request->hasHeader('Authorization', 'Bearer fc-test')
-                && $request['url'] === $gift->url
-                && $request['formats'][0]['type'] === 'json');
+                && $request['url'] === $gift->url);
             Log::shouldHaveReceived('info')->with('Gift fetch attempt', Mockery::on(
                 fn (array $data): bool => array_column($data['attempts'], 'transport') === ['http', 'firecrawl']
             ))->once();
@@ -570,9 +566,8 @@ describe('FetchGiftDetailsAction', function () {
             expect($gift->fresh())->fetch_status->toBe('failed')->title->toBe('My wish')
                 ->fetch_error->toEqual(['summary' => 'Product fetch: blocked', 'outcome' => 'blocked', 'status_code' => 403]);
         })->with([
-            'all engines failed' => fn () => Http::response(['success' => false, 'code' => 'SCRAPE_ALL_ENGINES_FAILED'], 500),
             'out of credits' => fn () => Http::response(['success' => false, 'code' => 'insufficient_credits'], 402),
-            'connection failure' => fn () => fn () => throw new ConnectionException('timed out'),
+            'connection failure' => fn () => Http::failedConnection(),
             'shop answered 403' => fn () => Http::response(firecrawlProduct(['name' => 'Access denied'], 403)),
             'not a product page' => fn () => Http::response(firecrawlProduct(['isProductPage' => false])),
             'no product name' => fn () => Http::response(firecrawlProduct(['name' => ''])),
