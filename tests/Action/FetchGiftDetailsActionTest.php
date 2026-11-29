@@ -15,6 +15,7 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Contracts\Queue\Job;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
@@ -518,6 +519,21 @@ describe('FetchGiftDetailsAction', function () {
             'removed' => fn () => new ProductInfo(outcome: FetchOutcome::Removed, httpStatus: 404),
             'consent with product data' => fn () => new ProductInfo(name: 'Product', priceInCents: 100, imageUrl: 'https://img.example/a.jpg', outcome: FetchOutcome::Consent),
         ]);
+
+        it('does not call Firecrawl again when the job retries', function () {
+            $gift = Gift::factory()->pending()->for(User::factory())->create();
+            Http::fake();
+            $job = Mockery::mock(Job::class);
+            $job->shouldReceive('attempts')->andReturn(2);
+
+            expect(fn () => (new FetchGiftDetailsAction($gift))
+                ->setJob($job)
+                ->setFetcher(mockFetcher(new ProductInfo(outcome: FetchOutcome::Error)))
+                ->handle(mockImageAction()))
+                ->toThrow(RuntimeException::class, 'Product fetch: error');
+
+            Http::assertNothingSent();
+        });
 
         it('does not call Firecrawl without an API key', function () {
             config(['services.firecrawl.key' => null]);
