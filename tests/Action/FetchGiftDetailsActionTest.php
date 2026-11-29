@@ -470,7 +470,7 @@ describe('FetchGiftDetailsAction', function () {
         });
 
         it('fills a blocked gift from Firecrawl', function () {
-            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://shop.example/product']);
+            $gift = Gift::factory()->pending()->for(User::factory()->state(['locale_preference' => 'nl']))->create(['url' => 'https://shop.example/product']);
             Http::fake(['api.firecrawl.dev/*' => Http::response(firecrawlProduct([
                 'name' => ' AIR FORCE 1 ',
                 'price' => 99.95,
@@ -494,7 +494,8 @@ describe('FetchGiftDetailsAction', function () {
                 ->currency->toBe('EUR')
                 ->original_image_url->toBe('https://img.example/og.jpg');
             Http::assertSent(fn ($request): bool => $request->hasHeader('Authorization', 'Bearer fc-test')
-                && $request['url'] === $gift->url);
+                && $request['url'] === $gift->url
+                && $request['location']['languages'] === ['nl-BE']);
             Log::shouldHaveReceived('info')->with('Gift fetch attempt', Mockery::on(
                 fn (array $data): bool => array_column($data['attempts'], 'transport') === ['http', 'firecrawl']
             ))->once();

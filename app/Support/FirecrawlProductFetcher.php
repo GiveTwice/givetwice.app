@@ -18,16 +18,16 @@ use Illuminate\Support\Str;
  */
 class FirecrawlProductFetcher
 {
-    public function fetch(string $url): ProductInfo
+    public function fetch(string $url, string $locale): ProductInfo
     {
         $started = microtime(true);
 
         try {
             // Horizon stops a fetch job after 120 seconds. Our own fetch can already take 40 of those,
-            // and the photo downloads come after this call. So Firecrawl gets 30 seconds, and we wait 35 for its answer.
+            // and the photo downloads come after this call. So Firecrawl gets 45 seconds, and we wait 50 for its answer.
             $response = Http::withToken(config('services.firecrawl.key'))
                 ->acceptJson()
-                ->timeout(35)
+                ->timeout(50)
                 ->post('https://api.firecrawl.dev/v2/scrape', [
                     'url' => $url,
                     'formats' => [[
@@ -49,8 +49,11 @@ class FirecrawlProductFetcher
                             ],
                         ],
                     ]],
-                    'location' => ['country' => 'BE'],
-                    'timeout' => 30000,
+                    // Firecrawl's cache can hold a copy of the page fetched from another country, with that country's prices.
+                    // So we always ask for a fresh page from Belgium, in the language of the person who added the gift.
+                    'location' => ['country' => 'BE', 'languages' => [$locale.'-BE']],
+                    'maxAge' => 0,
+                    'timeout' => 45000,
                 ]);
         } catch (ConnectionException) {
             return $this->failure($started, null, 'connection_failed');
