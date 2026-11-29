@@ -37,17 +37,20 @@ class FirecrawlProductFetcher
                     'url' => $url,
                     'formats' => [[
                         'type' => 'json',
-                        'prompt' => 'Extract the main product on this page. Use the price the buyer pays now, not a crossed-out price.',
+                        // Firecrawl makes every field required. So each field allows null, or the model invents a value on a page without a product.
+                        'prompt' => 'Extract the product on this page. Set isProductPage to true only when the page shows one product a person can buy. '
+                            .'For a captcha, an error page, a home page or a category page, set it to false and every other field to null. '
+                            .'Use the price the buyer pays now, not a crossed-out price.',
                         'schema' => [
                             'type' => 'object',
                             'properties' => [
-                                'name' => ['type' => 'string'],
-                                'description' => ['type' => 'string'],
-                                'price' => ['type' => 'number'],
-                                'currency' => ['type' => 'string', 'description' => 'ISO 4217 code, like EUR'],
+                                'isProductPage' => ['type' => 'boolean'],
+                                'name' => ['type' => ['string', 'null']],
+                                'description' => ['type' => ['string', 'null']],
+                                'price' => ['type' => ['number', 'null']],
+                                'currency' => ['type' => ['string', 'null'], 'description' => 'ISO 4217 code, like EUR'],
                                 'imageUrls' => ['type' => 'array', 'items' => ['type' => 'string']],
                             ],
-                            'required' => ['name'],
                         ],
                     ]],
                     'proxy' => 'auto',
@@ -75,27 +78,42 @@ class FirecrawlProductFetcher
         }
 
         $product = $response->json('data.json') ?? [];
-        $name = $this->text($product['name'] ?? null);
-
-        if ($name === null) {
-            return new ProductInfo(finalUrl: $finalUrl, httpStatus: $statusCode, outcome: FetchOutcome::Incomplete, attempts: [$attempt]);
-        }
-
         $imageUrls = $this->imageUrls($response->json('data.metadata.ogImage'), $product['imageUrls'] ?? []);
 
-        return new ProductInfo(
-            name: $name,
+        $result = new ProductInfo(
+            name: $this->text($product['name'] ?? null),
             description: $this->text($product['description'] ?? null),
             url: $url,
-            priceInCents: is_numeric($product['price'] ?? null) ? (int) round($product['price'] * 100) : null,
+            priceInCents: $this->priceInCents($product['price'] ?? null),
             priceCurrency: $this->currency($product['currency'] ?? null),
             imageUrl: $imageUrls[0] ?? null,
             allImageUrls: $imageUrls,
             finalUrl: $finalUrl,
             httpStatus: $statusCode,
-            outcome: FetchOutcome::Success,
             attempts: [$attempt],
         );
+
+        if (($product['isProductPage'] ?? false) !== true) {
+            return $result;
+        }
+
+        // The same rule our own fetcher uses: a product counts once it has a name, a price and a photo.
+        $result->outcome = $result->hasProductData() ? FetchOutcome::Success : FetchOutcome::Incomplete;
+
+        return $result;
+    }
+
+    private function priceInCents(mixed $price): ?int
+    {
+        if (! is_numeric($price)) {
+            return null;
+        }
+
+        if ($price <= 0) {
+            return null;
+        }
+
+        return (int) round($price * 100);
     }
 
     /**

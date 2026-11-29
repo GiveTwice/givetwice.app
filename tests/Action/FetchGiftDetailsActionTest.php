@@ -47,7 +47,15 @@ function mockFetcherThrows(Throwable $exception): ProductInfoFetcher
 function firecrawlProduct(array $json, int $statusCode = 200, ?string $ogImage = null): array
 {
     return ['success' => true, 'data' => [
-        'json' => $json,
+        'json' => [
+            'isProductPage' => true,
+            'name' => 'Product',
+            'description' => null,
+            'price' => 19.99,
+            'currency' => 'EUR',
+            'imageUrls' => ['https://img.example/product.jpg'],
+            ...$json,
+        ],
         'metadata' => array_filter(['statusCode' => $statusCode, 'url' => 'https://shop.example/product', 'ogImage' => $ogImage]),
     ]];
 }
@@ -498,7 +506,7 @@ describe('FetchGiftDetailsAction', function () {
 
         it('turns an error into a finished fetch when Firecrawl succeeds', function () {
             $gift = Gift::factory()->pending()->for(User::factory())->create();
-            Http::fake(['api.firecrawl.dev/*' => Http::response(firecrawlProduct(['name' => 'Product']))]);
+            Http::fake(['api.firecrawl.dev/*' => Http::response(firecrawlProduct([]))]);
 
             (new FetchGiftDetailsAction($gift))
                 ->setFetcher(mockFetcher(new ProductInfo(outcome: FetchOutcome::Error)))
@@ -567,7 +575,11 @@ describe('FetchGiftDetailsAction', function () {
             'connection failure' => fn () => fn () => throw new ConnectionException('timed out'),
             'shop answered 403' => fn () => Http::response(firecrawlProduct(['name' => 'Access denied'], 403)),
             'page is gone' => fn () => Http::response(firecrawlProduct(['name' => 'Not found'], 404)),
+            'not a product page' => fn () => Http::response(firecrawlProduct(['isProductPage' => false])),
             'no product name' => fn () => Http::response(firecrawlProduct(['name' => ''])),
+            'no price' => fn () => Http::response(firecrawlProduct(['price' => null])),
+            'zero price' => fn () => Http::response(firecrawlProduct(['price' => 0])),
+            'no photo' => fn () => Http::response(firecrawlProduct(['imageUrls' => []])),
             'challenge title' => fn () => Http::response(firecrawlProduct(['name' => 'Just a moment...'])),
         ]);
 
