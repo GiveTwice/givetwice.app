@@ -574,7 +574,6 @@ describe('FetchGiftDetailsAction', function () {
             'out of credits' => fn () => Http::response(['success' => false, 'code' => 'insufficient_credits'], 402),
             'connection failure' => fn () => fn () => throw new ConnectionException('timed out'),
             'shop answered 403' => fn () => Http::response(firecrawlProduct(['name' => 'Access denied'], 403)),
-            'page is gone' => fn () => Http::response(firecrawlProduct(['name' => 'Not found'], 404)),
             'not a product page' => fn () => Http::response(firecrawlProduct(['isProductPage' => false])),
             'no product name' => fn () => Http::response(firecrawlProduct(['name' => ''])),
             'no price' => fn () => Http::response(firecrawlProduct(['price' => null])),

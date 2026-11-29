@@ -68,10 +68,6 @@ class FirecrawlProductFetcher
         $finalUrl = $response->json('data.metadata.url');
         $attempt = $this->attempt($started, $statusCode, $finalUrl);
 
-        if (in_array($statusCode, [404, 410], true)) {
-            return new ProductInfo(finalUrl: $finalUrl, httpStatus: $statusCode, outcome: FetchOutcome::Removed, attempts: [$attempt]);
-        }
-
         if ($statusCode >= 400) {
             return new ProductInfo(finalUrl: $finalUrl, httpStatus: $statusCode, outcome: FetchOutcome::Blocked, attempts: [$attempt]);
         }
