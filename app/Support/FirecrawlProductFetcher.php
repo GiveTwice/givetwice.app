@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 /**
  * Fetches product details through Firecrawl when a shop blocks our own fetch.
  *
- * Firecrawl loads the page with its own browsers and proxies, and a language model reads the product fields from it.
+ * Firecrawl loads the page with its own browsers and proxies. A language model then reads the product fields from it.
  * That gets past shops like Zalando, which block our server. It does not get past bol.com.
  * A scrape with JSON extraction costs 5 credits. A scrape that returns no page costs nothing.
  */
@@ -32,7 +32,8 @@ class FirecrawlProductFetcher
                     'url' => $url,
                     'formats' => [[
                         'type' => 'json',
-                        // Firecrawl makes every field required. So each field allows null, or the model invents a value on a page without a product.
+                        // Firecrawl makes every field required. So each field allows null.
+                        // Otherwise the model invents a value on a page without a product.
                         'prompt' => 'Extract the product on this page. Set isProductPage to true only when the page shows one product a person can buy. '
                             .'For a captcha, an error page, a home page or a category page, set it to false and every other field to null. '
                             .'Use the price the buyer pays now, not a crossed-out price.',
@@ -87,7 +88,7 @@ class FirecrawlProductFetcher
             return $result;
         }
 
-        // The same rule our own fetcher uses: a product counts once it has a name, a price and a photo.
+        // Our own fetcher uses the same rule. A product only counts when it has a name, a price and a photo.
         $result->outcome = $result->hasProductData() ? FetchOutcome::Success : FetchOutcome::Incomplete;
 
         return $result;

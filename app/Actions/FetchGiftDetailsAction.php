@@ -115,10 +115,11 @@ class FetchGiftDetailsAction implements ShouldQueue
     }
 
     /**
-     * Tries Firecrawl when our own fetch got no product, and keeps our own result when Firecrawl gets none either.
+     * Tries Firecrawl when our own fetch got no product.
      *
-     * Our own result is kept so a failure is recorded, and an error is retried, the same way as without Firecrawl.
-     * Firecrawl only runs on the first attempt. A retry would spend credits on a page Firecrawl already could not read.
+     * When Firecrawl gets no product either, we keep our own result.
+     * The gift then fails or retries exactly as it would without Firecrawl.
+     * Firecrawl only runs on a job's first attempt, so one job never pays for more than one scrape.
      */
     private function withFirecrawlFallback(ProductInfo $product): ProductInfo
     {
