@@ -60,6 +60,11 @@
                             <td class="py-3 px-2">{{ __('Email addresses, email content') }}</td>
                         </tr>
                         <tr class="border-b border-cream-100">
+                            <td class="py-3 px-2 font-medium text-gray-900">Firecrawl</td>
+                            <td class="py-3 px-2">{{ __('Reading gift details from shop pages') }}</td>
+                            <td class="py-3 px-2">{{ __('Gift links (product URLs)') }}</td>
+                        </tr>
+                        <tr class="border-b border-cream-100">
                             <td class="py-3 px-2 font-medium text-gray-900">Oh Dear</td>
                             <td class="py-3 px-2">{{ __('Uptime & performance monitoring') }}</td>
                             <td class="py-3 px-2">{{ __('Application URLs, response times') }}</td>
@@ -76,7 +81,7 @@
     </div>
 
     <div class="bg-gradient-to-br from-cream-50 to-cream-100 border border-cream-200 rounded-2xl p-6 lg:p-8 text-center">
-        <p class="text-gray-600 text-sm mb-2">{{ __('This list was last reviewed on') }} {{ __('February 21, 2026') }}.</p>
+        <p class="text-gray-600 text-sm mb-2">{{ __('This list was last reviewed on') }} {{ __('November 29, 2026') }}.</p>
         <p class="text-gray-600 text-sm">{{ __('We will update this page when we add or remove subprocessors. For questions, please') }} <a href="{{ route('contact', ['locale' => app()->getLocale()]) }}" class="text-coral-600 hover:text-coral-700 underline">{{ __('contact us') }}</a>.</p>
     </div>
 
