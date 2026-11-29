@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Models\Gift;
+use App\Support\FirecrawlProductFetcher;
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\ProductInfo;
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\TransportAttempt;
 use GiveTwice\ProductInfoFetcher\Enum\FetchOutcome;
@@ -59,6 +60,8 @@ class FetchGiftDetailsAction implements ShouldQueue
                 $product->outcome = FetchOutcome::Incomplete;
             }
 
+            $product = $this->withFirecrawlFallback($product);
+
             if ($product->outcome === FetchOutcome::Success
                 || ($product->outcome === FetchOutcome::Consent && $product->hasProductData())) {
                 $this->applyProduct($product, $imageAction);
@@ -109,6 +112,44 @@ class FetchGiftDetailsAction implements ShouldQueue
                 'amazon.com.be', 'www.amazon.com.be', 'amazon.nl', 'www.amazon.nl',
                 'amazon.de', 'www.amazon.de', 'amazon.fr', 'www.amazon.fr',
             ], true);
+    }
+
+    /**
+     * Tries Firecrawl when our own fetch got no product.
+     *
+     * When Firecrawl gets no product either, we keep our own result.
+     * The gift then fails or retries exactly as it would without Firecrawl.
+     * Firecrawl only runs on a job's first attempt, so one job never pays for more than one scrape.
+     */
+    private function withFirecrawlFallback(ProductInfo $product): ProductInfo
+    {
+        if ($this->attempts() > 1) {
+            return $product;
+        }
+
+        if (! $this->needsFallback($product)) {
+            return $product;
+        }
+
+        if (blank(config('services.firecrawl.key'))) {
+            return $product;
+        }
+
+        $fallback = app(FirecrawlProductFetcher::class)->fetch($this->gift->url);
+
+        $result = $fallback->outcome === FetchOutcome::Success ? $fallback : $product;
+        $result->attempts = [...$product->attempts, ...$fallback->attempts];
+
+        return $result;
+    }
+
+    private function needsFallback(ProductInfo $product): bool
+    {
+        if ($product->outcome === FetchOutcome::Consent) {
+            return ! $product->hasProductData();
+        }
+
+        return in_array($product->outcome, [FetchOutcome::Blocked, FetchOutcome::Incomplete, FetchOutcome::Error], true);
     }
 
     private function applyProduct(ProductInfo $product, ProcessGiftImageAction $imageAction): void
