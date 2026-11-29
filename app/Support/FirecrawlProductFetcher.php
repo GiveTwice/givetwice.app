@@ -28,11 +28,12 @@ class FirecrawlProductFetcher
         $started = microtime(true);
 
         try {
-            // Our job has 120 seconds in total, and our own fetch has already used part of it.
+            // After 90 seconds (the queue's retry_after), Redis gives the job to a second worker.
+            // Our own fetch can already take 40 of those. So Firecrawl gets 30 seconds, and we wait 35 for its answer.
             $response = Http::withToken(config('services.firecrawl.key'))
                 ->acceptJson()
                 ->connectTimeout(10)
-                ->timeout(50)
+                ->timeout(35)
                 ->post('https://api.firecrawl.dev/v2/scrape', [
                     'url' => $url,
                     'formats' => [[
@@ -55,7 +56,7 @@ class FirecrawlProductFetcher
                     ]],
                     'proxy' => 'auto',
                     'location' => ['country' => 'BE'],
-                    'timeout' => 45000,
+                    'timeout' => 30000,
                 ]);
         } catch (ConnectionException) {
             return $this->failure($started, null, null, 'connection_failed');
