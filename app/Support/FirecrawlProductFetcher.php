@@ -122,20 +122,14 @@ class FirecrawlProductFetcher
 
     private function text(mixed $value): ?string
     {
-        if (! is_string($value)) {
-            return null;
-        }
+        $text = is_string($value) ? trim($value) : '';
 
-        return trim($value) === '' ? null : trim($value);
+        return $text === '' ? null : $text;
     }
 
     private function currency(mixed $value): ?string
     {
-        if (! is_string($value)) {
-            return null;
-        }
-
-        $currency = strtoupper(trim($value));
+        $currency = strtoupper($this->text($value) ?? '');
 
         return preg_match('/^[A-Z]{3}$/', $currency) === 1 ? $currency : null;
     }
