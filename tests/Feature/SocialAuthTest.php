@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 
@@ -148,6 +149,29 @@ describe('SocialAuthController', function (): void {
             $response = $this->get('/en/auth/google/callback');
 
             $response->assertRedirect('/fr/dashboard');
+        });
+
+    });
+
+    describe('remember me', function (): void {
+
+        it('keeps a user without a password logged in after the session ends', function (): void {
+            $user = User::factory()->create(['google_id' => 'google-123', 'password' => null]);
+            Socialite::shouldReceive('driver->user')->andReturn(createMockedSocialiteUser(id: 'google-123', email: $user->email));
+
+            $recallerName = Auth::guard('web')->getRecallerName();
+            $recaller = $this->get('/en/auth/google/callback')->getCookie($recallerName);
+
+            expect($recaller)->not->toBeNull();
+
+            Auth::forgetGuards();
+            $this->flushSession();
+
+            $this->withCookie($recallerName, $recaller->getValue())
+                ->get('/en/dashboard')
+                ->assertOk();
+
+            $this->assertAuthenticatedAs($user);
         });
 
     });

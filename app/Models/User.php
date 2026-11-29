@@ -74,6 +74,17 @@ class User extends Authenticatable implements HasLocalePreference, HasMedia, Mus
     }
 
     /**
+     * Returns the password hash, or an empty string for a user who only signs in with Google or Facebook.
+     * Laravel ignores the remember-me cookie when this is not a string.
+     * Without the empty string, those users were logged out each time their session expired.
+     * An empty hash never matches a typed password, so it does not let anybody log in with one.
+     */
+    public function getAuthPassword(): string
+    {
+        return $this->password ?? '';
+    }
+
+    /**
      * @return HasMany<Gift, $this>
      */
     public function gifts(): HasMany
