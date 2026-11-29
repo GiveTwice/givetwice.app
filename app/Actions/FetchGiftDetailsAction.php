@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Models\Gift;
+use App\Support\FirecrawlProductFetcher;
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\ProductInfo;
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\TransportAttempt;
 use GiveTwice\ProductInfoFetcher\Enum\FetchOutcome;
@@ -54,10 +55,8 @@ class FetchGiftDetailsAction implements ShouldQueue
                 $product->attempts = [...$httpAttempts, ...$product->attempts];
             }
 
-            if ($product->outcome === FetchOutcome::Success
-                && preg_match('/just a moment|shop online fashion/i', $product->name ?? '')) {
-                $product->outcome = FetchOutcome::Incomplete;
-            }
+            $this->rejectUnrecognizedChallenge($product);
+            $product = $this->withFirecrawlFallback($product);
 
             if ($product->outcome === FetchOutcome::Success
                 || ($product->outcome === FetchOutcome::Consent && $product->hasProductData())) {
@@ -109,6 +108,48 @@ class FetchGiftDetailsAction implements ShouldQueue
                 'amazon.com.be', 'www.amazon.com.be', 'amazon.nl', 'www.amazon.nl',
                 'amazon.de', 'www.amazon.de', 'amazon.fr', 'www.amazon.fr',
             ], true);
+    }
+
+    private function rejectUnrecognizedChallenge(ProductInfo $product): void
+    {
+        if ($product->outcome === FetchOutcome::Success
+            && preg_match('/just a moment|shop online fashion/i', $product->name ?? '')) {
+            $product->outcome = FetchOutcome::Incomplete;
+        }
+    }
+
+    /**
+     * Tries Firecrawl when our own fetch got no product, and keeps our own result when Firecrawl gets none either.
+     *
+     * Our own result is kept so a failure is recorded, and an error is retried, the same way as without Firecrawl.
+     */
+    private function withFirecrawlFallback(ProductInfo $product): ProductInfo
+    {
+        if (! $this->needsFallback($product)) {
+            return $product;
+        }
+
+        $firecrawl = app(FirecrawlProductFetcher::class);
+        if (! $firecrawl->isEnabled()) {
+            return $product;
+        }
+
+        $fallback = $firecrawl->fetch($this->gift->url);
+        $this->rejectUnrecognizedChallenge($fallback);
+
+        $result = $fallback->outcome === FetchOutcome::Success ? $fallback : $product;
+        $result->attempts = [...$product->attempts, ...$fallback->attempts];
+
+        return $result;
+    }
+
+    private function needsFallback(ProductInfo $product): bool
+    {
+        if ($product->outcome === FetchOutcome::Consent) {
+            return ! $product->hasProductData();
+        }
+
+        return in_array($product->outcome, [FetchOutcome::Blocked, FetchOutcome::Incomplete, FetchOutcome::Error], true);
     }
 
     private function applyProduct(ProductInfo $product, ProcessGiftImageAction $imageAction): void
