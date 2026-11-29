@@ -18,11 +18,6 @@ use Illuminate\Support\Str;
  */
 class FirecrawlProductFetcher
 {
-    public function isEnabled(): bool
-    {
-        return filled(config('services.firecrawl.key'));
-    }
-
     public function fetch(string $url): ProductInfo
     {
         $started = microtime(true);

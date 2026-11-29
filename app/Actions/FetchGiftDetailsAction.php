@@ -130,12 +130,11 @@ class FetchGiftDetailsAction implements ShouldQueue
             return $product;
         }
 
-        $firecrawl = app(FirecrawlProductFetcher::class);
-        if (! $firecrawl->isEnabled()) {
+        if (blank(config('services.firecrawl.key'))) {
             return $product;
         }
 
-        $fallback = $firecrawl->fetch($this->gift->url);
+        $fallback = app(FirecrawlProductFetcher::class)->fetch($this->gift->url);
 
         $result = $fallback->outcome === FetchOutcome::Success ? $fallback : $product;
         $result->attempts = [...$product->attempts, ...$fallback->attempts];
