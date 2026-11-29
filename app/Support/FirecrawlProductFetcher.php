@@ -57,11 +57,11 @@ class FirecrawlProductFetcher
                     'timeout' => 30000,
                 ]);
         } catch (ConnectionException) {
-            return $this->failure($started, null, null, 'connection_failed');
+            return $this->failure($started, null, 'connection_failed');
         }
 
         if (! $response->successful()) {
-            return $this->failure($started, $response->status(), null, $response->json('code') ?? 'http_'.$response->status());
+            return $this->failure($started, $response->status(), $response->json('code') ?? 'http_'.$response->status());
         }
 
         $statusCode = $response->json('data.metadata.statusCode');
@@ -149,17 +149,13 @@ class FirecrawlProductFetcher
         return preg_match('/^[A-Z]{3}$/', $currency) === 1 ? $currency : null;
     }
 
-    private function failure(float $started, ?int $statusCode, ?string $finalUrl, string $error, bool $timedOut = false): ProductInfo
+    private function failure(float $started, ?int $statusCode, string $error): ProductInfo
     {
-        return new ProductInfo(
-            httpStatus: $statusCode,
-            outcome: FetchOutcome::Error,
-            attempts: [$this->attempt($started, $statusCode, $finalUrl, $error, $timedOut)],
-        );
+        return new ProductInfo(outcome: FetchOutcome::Error, attempts: [$this->attempt($started, $statusCode, null, $error)]);
     }
 
-    private function attempt(float $started, ?int $statusCode, ?string $finalUrl, ?string $error = null, bool $timedOut = false): TransportAttempt
+    private function attempt(float $started, ?int $statusCode, ?string $finalUrl, ?string $error = null): TransportAttempt
     {
-        return new TransportAttempt('firecrawl', $statusCode, $finalUrl, round((microtime(true) - $started) * 1000), $timedOut, $error);
+        return new TransportAttempt('firecrawl', $statusCode, $finalUrl, round((microtime(true) - $started) * 1000), error: $error);
     }
 }
