@@ -7,7 +7,7 @@
 @auth
     @php($shell = \App\Helpers\AppShellHelper::reservations(auth()->user()))
     <x-app-shell :sidebar-items="$shell['sidebarItems']">
-        <x-app-content :title="__('All my reservations')" :description="$email ?? __('reservations.intro')">
+        <x-app-content :title="__('All my reservations')" :description="$email ? null : __('reservations.intro')">
             @if($email)
                 @include('claims.history-body')
             @else
