@@ -27,8 +27,6 @@ return [
     'new' => 'Ik koop de aangepaste versie',
     'old' => 'Ik houd de vorige versie',
     'release' => 'Ik reserveer dit niet meer',
-    'mute' => 'Geen mails meer over :owner’s lijstje',
-    'muted' => 'Mails voor dit lijstje staan uit.',
     'list_changed' => ':list: je gereserveerde cadeaus zijn aangepast',
     'list_removed' => ':list: :gift is verwijderd',
     'removed_summary' => 'Dit cadeau staat niet meer op :list. Heb je het al gekocht? Je kunt het hier bewaren.',

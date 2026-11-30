@@ -2027,8 +2027,6 @@
     "reservations.new": "Okay, I’ll buy the new one",
     "reservations.old": "I already bought the old one",
     "reservations.release": "Release the reservation",
-    "reservations.mute": "No more emails about :owner’s list",
-    "reservations.muted": "Emails for this list are off.",
     "Add your first wish": "Add your first wish",
     "Who is joining?": "Who is joining?",
     "Participant :number": "Participant :number",
@@ -2102,5 +2100,10 @@
     "Gift removed": "Gift removed",
     "The price changed": "The price changed",
     "This gift changed": "This gift changed",
-    "I bought the old one": "I bought the old one"
+    "I bought the old one": "I bought the old one",
+    "Stop these emails": "Stop these emails",
+    "Done. No more of these emails.": "Done. No more of these emails.",
+    "Emails about gifts you reserved": "Emails about gifts you reserved",
+    "Emails when :name updates this list": "Emails when :name updates this list",
+    "Draw reminders by email": "Draw reminders by email"
 }

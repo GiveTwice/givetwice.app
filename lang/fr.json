@@ -2027,8 +2027,6 @@
     "reservations.new": "D’accord, j’achète le nouveau",
     "reservations.old": "J’avais déjà acheté l’ancien",
     "reservations.release": "Libérer le cadeau",
-    "reservations.mute": "Plus de mails pour la liste de :owner",
-    "reservations.muted": "Les mails pour cette liste sont désactivés.",
     "Add your first wish": "Ajoute ton premier souhait",
     "Who is joining?": "Qui participe ?",
     "Participant :number": "Participant :number",
@@ -2102,5 +2100,10 @@
     "Gift removed": "Cadeau retiré",
     "The price changed": "Le prix a changé",
     "This gift changed": "Ce cadeau a changé",
-    "I bought the old one": "J’ai déjà l’ancien"
+    "I bought the old one": "J’ai déjà l’ancien",
+    "Stop these emails": "Arrêter ces e-mails",
+    "Done. No more of these emails.": "C’est fait. Plus de ces e-mails.",
+    "Emails about gifts you reserved": "E-mails sur les cadeaux que tu as réservés",
+    "Emails when :name updates this list": "E-mails quand :name modifie cette liste",
+    "Draw reminders by email": "Rappels du tirage par e-mail"
 }

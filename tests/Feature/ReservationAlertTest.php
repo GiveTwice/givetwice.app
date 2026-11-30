@@ -87,9 +87,10 @@ it('records gift and list deletions and confirms opt-out for only that list', fu
     $deleteList ? $this->list->delete() : $this->gift->delete();
     $alert = ReservationAlert::sole();
     expect($alert->after['deleted'])->toBeTrue();
-    $this->get($alert->choiceUrl('mute'))->assertOk();
+    $this->get($alert->choiceUrl('mute'))->assertOk()->assertDontSee('data-muted', false);
     expect($alert->fresh()->muted_at)->toBeNull();
-    $this->post($alert->choiceUrl('mute'))->assertRedirect();
+    $this->post($alert->choiceUrl('mute'))->assertOk()->assertSee('data-muted', false);
+    expect($alert->fresh()->muted_at)->not->toBeNull();
     (new SendReservationAlert($alert->id))->handle();
     Mail::assertNothingOutgoing();
 })->with([true, false]);
@@ -128,7 +129,7 @@ it('keeps opt-out after cancellation, applies it to future alerts, and honours f
     $alert = ReservationAlert::sole();
     $url = $alert->choiceUrl('mute');
     $this->claim->delete();
-    $this->post($url)->assertRedirect();
+    $this->post($url)->assertOk();
     expect($follow->fresh()->notifications)->toBeFalse();
     $claim = Claim::factory()->anonymous()->confirmed()->create(['gift_id' => $this->gift->id, 'claimer_email' => $buyer->email]);
     $this->gift->update(['title' => 'Again']);
@@ -284,7 +285,7 @@ it('clears a sent edit when the removal for a muted buyer settles while queued',
     $this->gift->update(['title' => 'Updated']);
     $this->travel(11)->minutes();
     (new SendReservationAlert(ReservationAlert::sole()->id))->handle();
-    $this->post(ReservationAlert::sole()->choiceUrl('mute'))->assertRedirect();
+    $this->post(ReservationAlert::sole()->choiceUrl('mute'))->assertOk();
     $this->gift->delete();
     $this->travel(30)->minutes();
     (new SendReservationAlert(ReservationAlert::latest('id')->first()->id))->handle();

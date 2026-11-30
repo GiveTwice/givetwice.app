@@ -1,14 +1,7 @@
 @extends('layouts.app')
-
+@php($group = str_replace("\u{2014}", '·', $participant->exchange->name))
+@section('title', $group)
+@section('robots', 'noindex, nofollow')
 @section('content')
-<x-page-card icon="🔕" :title="__('exchange-reminders.title')">
-    @if($participant->reminders_muted_at)
-        <p class="text-gray-600">{{ __('exchange-reminders.muted') }}</p>
-    @else
-        <form method="POST">
-            @csrf
-            <button type="submit" class="btn-primary min-h-11 w-full justify-center">{{ __('exchange-reminders.stop') }}</button>
-        </form>
-    @endif
-</x-page-card>
+<x-mute-card :title="$group" :subtitle="__('Draw reminders by email')" :muted="$participant->reminders_muted_at !== null" />
 @endsection

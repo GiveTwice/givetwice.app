@@ -27,8 +27,6 @@ return [
     'new' => 'I will buy the updated version',
     'old' => 'I will keep the previous version',
     'release' => 'I no longer reserve this gift',
-    'mute' => 'No more emails about :owner’s list',
-    'muted' => 'Emails for this list are off.',
     'list_changed' => ':list: your reserved gifts changed',
     'list_removed' => ':list: :gift was removed',
     'removed_summary' => 'This gift is no longer on :list. Already bought it? You can keep it in your history.',

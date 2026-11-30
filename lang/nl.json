@@ -2027,8 +2027,6 @@
     "reservations.new": "Oké, ik koop de nieuwe",
     "reservations.old": "Ik had de oude al gekocht",
     "reservations.release": "Geef het vrij",
-    "reservations.mute": "Geen mails meer over :owner’s lijstje",
-    "reservations.muted": "Mails voor dit lijstje staan uit.",
     "Add your first wish": "Voeg je eerste wens toe",
     "Who is joining?": "Wie doet er mee?",
     "Participant :number": "Deelnemer :number",
@@ -2102,5 +2100,10 @@
     "Gift removed": "Cadeau verwijderd",
     "The price changed": "De prijs is veranderd",
     "This gift changed": "Dit cadeau is veranderd",
-    "I bought the old one": "Ik kocht de oude al"
+    "I bought the old one": "Ik kocht de oude al",
+    "Stop these emails": "Stop deze e-mails",
+    "Done. No more of these emails.": "Klaar. Geen e-mails meer hierover.",
+    "Emails about gifts you reserved": "E-mails over cadeaus die je reserveerde",
+    "Emails when :name updates this list": "E-mails als :name deze lijst aanpast",
+    "Draw reminders by email": "Herinneringen voor je lootjes"
 }

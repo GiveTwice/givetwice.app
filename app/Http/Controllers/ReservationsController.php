@@ -40,16 +40,15 @@ class ReservationsController extends Controller
         return back()->with('success', __('reservations.sent'));
     }
 
-    public function mute(Request $request, string $locale, ReservationAlert $alert): View|RedirectResponse
+    public function mute(Request $request, string $locale, ReservationAlert $alert): View
     {
         abort_unless(hash_equals(hash('sha256', $alert->email), $request->string('email')->toString()), 403);
-        if (! $request->isMethod('post')) {
-            return view('claims.mute', compact('alert'));
+        if ($request->isMethod('post')) {
+            $alert->update(['muted_at' => now()]);
+            FollowedList::where('list_id', $alert->list_id)->whereHas('user', fn ($query) => $query->where('email', $alert->email)->whereNotNull('email_verified_at'))->update(['notifications' => false]);
         }
-        $alert->update(['muted_at' => now()]);
-        FollowedList::where('list_id', $alert->list_id)->whereHas('user', fn ($query) => $query->where('email', $alert->email)->whereNotNull('email_verified_at'))->update(['notifications' => false]);
 
-        return redirect()->route('reservations.index', ['locale' => $locale])->with('success', __('reservations.muted'));
+        return view('claims.mute', compact('alert'));
     }
 
     public function choose(Request $request, string $locale, Claim $claim, string $choice): View|RedirectResponse

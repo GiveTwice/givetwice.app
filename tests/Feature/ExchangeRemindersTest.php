@@ -36,9 +36,9 @@ describe('exchange reminders', function () {
     it('requires confirmation to mute and stops both kinds of reminder', function () {
         $participant = GiftExchangeParticipant::factory()->create(['exchange_id' => $this->exchange->id]);
         $url = $participant->reminderMuteUrl();
-        $this->get($url)->assertOk();
+        $this->get($url)->assertOk()->assertDontSee('data-muted', false);
         expect($participant->fresh()->reminders_muted_at)->toBeNull();
-        $this->post($url)->assertOk();
+        $this->post($url)->assertOk()->assertSee('data-muted', false);
         $this->artisan('exchanges:send-reminders')->assertSuccessful();
         $participant->update(['viewed_at' => now()->subDays(2)]);
         $this->artisan('exchanges:send-reminders')->assertSuccessful();
