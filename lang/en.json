@@ -1985,9 +1985,6 @@
     "Too many reservations. Try again in an hour.": "Too many reservations. Try again in an hour.",
     "That is a lot of new accounts from one connection. Give it a while and try again.": "That is a lot of new accounts from one connection. Give it a while and try again.",
     "We could not check that you are human. Give it another try.": "We could not check that you are human. Give it another try.",
-    "Just too late": "Just too late",
-    "Someone just reserved :gift. Here are a few other ideas.": "Someone just reserved :gift. Here are a few other ideas.",
-    "Still free, around the same price": "Still free, around the same price",
     "Change email": "Change email",
     "Reserved for you": "Reserved for you",
     "View in shop": "View in shop",
@@ -2099,5 +2096,7 @@
     "Gift links (product URLs)": "Gift links (product URLs)",
     "November 29, 2026": "November 29, 2026",
     "You reserved :count here.": "You reserved :count here.",
-    "See all": "See all"
+    "See all": "See all",
+    "Already reserved": "Already reserved",
+    "Someone else is buying this one.": "Someone else is buying this one."
 }

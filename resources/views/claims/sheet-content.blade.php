@@ -2,15 +2,27 @@
 <div class="flex flex-col gap-3 text-sm wrap-anywhere" x-data="{ editing: false, email: @js($email) }" data-reservation-state="{{ $late ? 'late' : ($claim ? 'reserved' : 'free') }}">
     @if($notice)<p role="status" class="rounded-lg bg-teal-50 p-3 text-teal-800">{{ $notice }}</p>@endif
     @if($late)
-        <x-section-heading>{{ __('Just too late') }}</x-section-heading>
-        <p class="text-gray-600">{{ __('Someone just reserved :gift. Here are a few other ideas.', ['gift' => $gift->title]) }}</p>
-        <h3 class="font-semibold">{{ __('Still free, around the same price') }}</h3>
-        @foreach($alternatives as $alternative)
-            <a class="flex items-center gap-3 rounded-lg border border-cream-200 p-2" href="{{ route('claim.anonymous.form', ['locale' => app()->getLocale(), 'gift' => $alternative, 'list' => $list->id]) }}" x-on:click.prevent="open($el.href)">
-                @if($alternative->hasImage())<img src="{{ $alternative->getImageUrl('thumb') }}" alt="" class="h-12 w-12 rounded-lg object-contain">@endif
-                <span>{{ $alternative->title }}<span class="block text-sm text-gray-500">{{ $alternative->formatPrice() }} {{ $alternative->siteName() }}</span></span>
-            </a>
-        @endforeach
+        <div class="info-box flex items-start gap-3">
+            <x-icons.lock class="mt-0.5 h-6 w-6 shrink-0 text-gray-500" />
+            <div class="min-w-0">
+                <h2 class="text-lg font-bold leading-7 text-gray-900">{{ __('Already reserved') }}</h2>
+                <p class="font-medium text-gray-900">{{ $gift->title }}</p>
+                <p class="mt-1 text-gray-600">{{ __('Someone else is buying this one.') }}</p>
+            </div>
+        </div>
+        @if($alternatives->isNotEmpty())
+            <h3 class="font-semibold">{{ __('Still free') }}</h3>
+            @foreach($alternatives as $alternative)
+                <a class="flex items-center gap-3 rounded-lg border border-cream-200 p-2" href="{{ route('claim.anonymous.form', ['locale' => app()->getLocale(), 'gift' => $alternative, 'list' => $list->id]) }}" x-on:click.prevent="open($el.href)">
+                    @if($alternative->hasImage())
+                        <img src="{{ $alternative->getImageUrl('thumb') }}" alt="" class="h-12 w-12 shrink-0 rounded-lg object-contain">
+                    @else
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-cream-100 text-gray-500"><x-icons.image-placeholder class="h-5 w-5" /></span>
+                    @endif
+                    <span>{{ $alternative->title }}<span class="block text-sm text-gray-500">{{ $alternative->formatPrice() }} {{ $alternative->siteName() }}</span></span>
+                </a>
+            @endforeach
+        @endif
     @elseif($claim)
         <div class="info-box-success flex items-start gap-3">
             <x-icons.check-circle-filled class="mt-0.5 h-6 w-6 shrink-0 text-teal-600" />

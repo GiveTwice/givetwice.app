@@ -1985,9 +1985,6 @@
     "Too many reservations. Try again in an hour.": "Even genoeg gereserveerd. Probeer het over een uur opnieuw.",
     "That is a lot of new accounts from one connection. Give it a while and try again.": "Dat zijn wel heel veel nieuwe accounts vanaf één verbinding. Wacht even en probeer het later opnieuw.",
     "We could not check that you are human. Give it another try.": "We konden niet nagaan of je een mens bent. Probeer het nog eens.",
-    "Just too late": "Net te laat",
-    "Someone just reserved :gift. Here are a few other ideas.": "Iemand heeft :gift net gereserveerd. Hier zijn nog een paar ideeën.",
-    "Still free, around the same price": "Nog vrij, rond dezelfde prijs",
     "Change email": "E-mail aanpassen",
     "Reserved for you": "Gereserveerd voor jou",
     "View in shop": "Bekijk in winkel",
@@ -2099,5 +2096,7 @@
     "Gift links (product URLs)": "Cadeaulinks (product-URL's)",
     "November 29, 2026": "29 november 2026",
     "You reserved :count here.": "Je hebt er hier :count gereserveerd.",
-    "See all": "Bekijk ze"
+    "See all": "Bekijk ze",
+    "Already reserved": "Al gereserveerd",
+    "Someone else is buying this one.": "Iemand anders koopt dit al."
 }
