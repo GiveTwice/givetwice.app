@@ -13,7 +13,6 @@
 <x-gift-flow-shell
     :title="__('Lists')"
     :sidebar-items="$shell['sidebarItems']"
-    :stats="$shell['sidebarStats']"
 >
 <x-app-content
     :title="__('Fetching Details')"

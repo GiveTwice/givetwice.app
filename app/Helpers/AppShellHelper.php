@@ -2,7 +2,6 @@
 
 namespace App\Helpers;
 
-use App\Models\GiftExchange;
 use App\Models\GiftList;
 use App\Models\User;
 use App\Support\ListColour;
@@ -17,11 +16,6 @@ class AppShellHelper
         return [
             ...$base,
             'sidebarItems' => self::sidebarItems($base, 'lists'),
-            'sidebarStats' => [
-                ['label' => __('Lists'), 'value' => $base['listCount']],
-                ['label' => __('Gifts'), 'value' => $base['giftCount']],
-                ['label' => __('Groups'), 'value' => $base['exchangeCount']],
-            ],
         ];
     }
 
@@ -32,11 +26,6 @@ class AppShellHelper
         return [
             ...$base,
             'sidebarItems' => self::sidebarItems($base, 'secret-santa'),
-            'sidebarStats' => [
-                ['label' => __('Lists'), 'value' => $base['listCount']],
-                ['label' => __('Draft'), 'value' => $base['draftCount']],
-                ['label' => __('Drawn'), 'value' => $base['drawnCount']],
-            ],
         ];
     }
 
@@ -48,11 +37,6 @@ class AppShellHelper
         return [
             ...$base,
             'sidebarItems' => self::sidebarItems($base, 'friends', $followedListCount),
-            'sidebarStats' => [
-                ['label' => __('Lists'), 'value' => $base['listCount']],
-                ['label' => __('Following'), 'value' => $followedListCount],
-                ['label' => __('Groups'), 'value' => $base['exchangeCount']],
-            ],
         ];
     }
 
@@ -63,27 +47,16 @@ class AppShellHelper
         return [
             ...$base,
             'sidebarItems' => self::sidebarItems($base, 'reservations'),
-            'sidebarStats' => [
-                ['label' => __('Lists'), 'value' => $base['listCount']],
-                ['label' => __('Gifts'), 'value' => $base['giftCount']],
-                ['label' => __('Groups'), 'value' => $base['exchangeCount']],
-            ],
         ];
     }
 
     public static function settings(User $user): array
     {
         $base = self::base($user);
-        $followedListCount = $user->followedLists()->count();
 
         return [
             ...$base,
             'sidebarItems' => self::sidebarItems($base, 'settings'),
-            'sidebarStats' => [
-                ['label' => __('Lists'), 'value' => $base['listCount']],
-                ['label' => __('Following'), 'value' => $followedListCount],
-                ['label' => __('Groups'), 'value' => $base['exchangeCount']],
-            ],
         ];
     }
 
@@ -93,10 +66,7 @@ class AppShellHelper
         $dashboardUrl = route('dashboard.locale', ['locale' => $currentLocale]);
         $secretSantaUrl = route('dashboard.secret-santa', ['locale' => $currentLocale]);
         $exchangeSlug = ExchangeHelper::exchangeTypeForLocale($currentLocale);
-        $lists = $user->lists()->withCount('gifts')->orderBy('lists.created_at')->orderBy('lists.id')->get();
-        $exchangeQuery = GiftExchange::query()->where('organizer_id', $user->id);
-        $exchangeCount = (clone $exchangeQuery)->count();
-        $drawnCount = (clone $exchangeQuery)->where('status', 'drawn')->count();
+        $lists = $user->lists()->orderBy('lists.created_at')->orderBy('lists.id')->get();
 
         return [
             'currentLocale' => $currentLocale,
@@ -106,10 +76,6 @@ class AppShellHelper
             'listCount' => $lists->count(),
             'listPositions' => $lists->pluck('id')->flip()->all(),
             'listLinks' => self::listLinks($lists, $activeList, $currentLocale),
-            'giftCount' => $lists->sum('gifts_count'),
-            'exchangeCount' => $exchangeCount,
-            'drawnCount' => $drawnCount,
-            'draftCount' => $exchangeCount - $drawnCount,
         ];
     }
 

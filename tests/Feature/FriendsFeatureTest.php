@@ -172,7 +172,7 @@ describe('Friends Feature', function () {
             $this->actingAs($user)
                 ->get('/en/friends')
                 ->assertOk()
-                ->assertViewHas('groupedByOwner', fn ($groups) => $groups->isEmpty());
+                ->assertViewHas('followedLists', fn ($followedLists) => $followedLists->isEmpty());
         });
 
         it('shows empty state when no followed lists', function () {
@@ -181,7 +181,7 @@ describe('Friends Feature', function () {
             $this->actingAs($user)
                 ->get('/en/friends')
                 ->assertOk()
-                ->assertViewHas('groupedByOwner', fn ($groups) => $groups->isEmpty());
+                ->assertViewHas('followedLists', fn ($followedLists) => $followedLists->isEmpty());
         });
     });
 

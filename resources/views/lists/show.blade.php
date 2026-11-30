@@ -10,11 +10,7 @@
     $colour = \App\Support\ListColour::forPosition($shell['listPositions'][$list->id] ?? 0);
 @endphp
 
-<x-app-shell
-    :title="__('Lists')"
-    :sidebar-items="$shell['sidebarItems']"
-    :stats="$shell['sidebarStats']"
->
+<x-app-shell :sidebar-items="$shell['sidebarItems']">
     <x-app-content
         :breadcrumbs="[
             ['label' => __('Lists'), 'url' => $shell['dashboardUrl']],

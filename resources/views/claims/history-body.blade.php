@@ -1,7 +1,17 @@
 <div class="flex flex-col gap-4">
     @forelse($groups as $claims)
         @php($context = $claims->first()->reservation)
-        <x-section-heading>{{ $context['owner'] }} · {{ $context['list_name'] }} @if($context['date']) · {{ \Illuminate\Support\Carbon::parse($context['date'])->translatedFormat('j M') }} @endif</x-section-heading>
+        @php($list = $claims->first()->gift?->lists->firstWhere('id', $context['list_id']))
+        <div>
+            <x-section-heading>
+                @if($list)
+                    <a href="{{ $list->getPublicUrl() }}" class="inline-flex items-center gap-1 hover:text-coral-600">{{ $context['list_name'] }}<x-icons.chevron-right class="size-4 shrink-0 text-gray-500" /></a>
+                @else
+                    {{ $context['list_name'] }}
+                @endif
+            </x-section-heading>
+            <p class="text-sm text-gray-500">{{ $context['owner'] }}@if($context['date']) · {{ \Illuminate\Support\Carbon::parse($context['date'])->translatedFormat('j M') }}@endif</p>
+        </div>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         @foreach($claims as $claim)
             @php($item = $claim->reservation)
@@ -31,8 +41,8 @@
                         @endif
                     @endif
                     <div class="mt-auto grid gap-1 pt-1">
-                        @if($item['url'])<a class="btn-secondary min-h-9 w-full whitespace-nowrap px-2 text-sm" href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer">{{ __('Go to the shop') }} ↗</a>@endif
-                        <a class="inline-flex min-h-8 items-center justify-center text-sm font-semibold text-coral-700" href="{{ (new \App\Mail\ReservationMail($claim, app()->getLocale()))->undoUrl }}">{{ __('Undo reservation') }}</a>
+                        @if($item['url'])<a class="btn-secondary min-h-9 w-full whitespace-nowrap px-2 text-sm" href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer">{{ __('Go to the shop') }} &#x2197;&#xFE0E;</a>@endif
+                        <a class="inline-flex min-h-8 items-center justify-center text-sm font-medium text-gray-600 hover:text-gray-900" href="{{ (new \App\Mail\ReservationMail($claim, app()->getLocale()))->undoUrl }}">{{ __('Undo reservation') }}</a>
                     </div>
                 </div>
             </article>

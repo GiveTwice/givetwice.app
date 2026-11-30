@@ -5,7 +5,7 @@
     $locale = app()->getLocale();
     $shell = \App\Helpers\AppShellHelper::secretSanta(auth()->user());
 @endphp
-<x-app-shell :title="__('Secret Santa')" :sidebar-items="$shell['sidebarItems']" :stats="$shell['sidebarStats']">
+<x-app-shell :sidebar-items="$shell['sidebarItems']">
 <x-app-content :breadcrumbs="[['label' => __('Secret Santa'), 'url' => $shell['secretSantaUrl']], ['label' => $exchange->name]]">
     <x-slot:titleSlot>
         <p class="text-sm text-gray-500">{{ $exchange->isDraft() ? __('Step 2 of 3') : __('Step 3 of 3') }}</p>

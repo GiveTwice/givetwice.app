@@ -18,13 +18,11 @@ class FriendsController extends Controller
 
         $followedLists = $user->followedLists()
             ->visibleTo($user)
-            ->with(['list.creator', 'list.users', 'list.gifts'])
+            ->with('list.creator')
             ->get();
 
-        $groupedByOwner = $followedLists->groupBy(fn (FollowedList $followedList) => $followedList->list->creator_id);
-
         return view('friends.index', [
-            'groupedByOwner' => $groupedByOwner,
+            'followedLists' => $followedLists,
             'globalNotificationsEnabled' => $user->friend_notifications_enabled,
         ]);
     }

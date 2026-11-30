@@ -6,8 +6,8 @@
      A guest who opened the email link sees a grid of gifts, so it gets the wide card. A guest without the link only sees a form, so it gets the single card. --}}
 @auth
     @php($shell = \App\Helpers\AppShellHelper::reservations(auth()->user()))
-    <x-app-shell :title="__('Your account')" :sidebar-items="$shell['sidebarItems']" :stats="$shell['sidebarStats']">
-        <x-app-content :title="__('All my reservations')" :description="$email ?? __('reservations.intro')">
+    <x-app-shell :sidebar-items="$shell['sidebarItems']">
+        <x-app-content :title="__('All my reservations')" :description="$email ? null : __('reservations.intro')">
             @if($email)
                 @include('claims.history-body')
             @else

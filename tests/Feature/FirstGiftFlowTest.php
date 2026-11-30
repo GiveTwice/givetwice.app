@@ -98,7 +98,7 @@ it('fills untouched fields on a late fetch', function (FetchOutcome $outcome) {
         ->fetch_status->toBe($outcome === FetchOutcome::Success ? 'completed' : 'failed');
     if ($outcome === FetchOutcome::Consent) {
         $this->get("/en/gifts/{$gift->id}/fetching")->assertRedirect("/en/gifts/{$gift->id}/edit")->assertSessionHas('gift_context', 'fetch_failed');
-        $this->get("/en/gifts/{$gift->id}/edit")->assertOk()->assertSee('My wish')->assertSee('Details');
+        $this->get("/en/gifts/{$gift->id}/edit")->assertOk()->assertSee('My wish');
     }
 })->with([FetchOutcome::Success, FetchOutcome::Consent]);
 

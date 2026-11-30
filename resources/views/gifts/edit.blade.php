@@ -28,17 +28,13 @@
             __(':shop is keeping the door shut', ['shop' => ucfirst(explode('.', $gift->siteName() ?? '')[0])]),
             __("We couldn't get the photo and price. Can you fill them in? We'll keep the link."),
         ],
-        $giftContext === 'manual_entry' => [__('Fill in the details for your gift.'), null],
+        $giftContext === 'manual_entry' => [__('Add the details'), null],
         $giftContext === 'fetch_timeout' => [__('Edit Gift'), __('Still fetching in the background. We never overwrite what you fill in.')],
         default => [__('Edit Gift'), __('Tweak the details.')],
     };
 @endphp
 
-<x-app-shell
-    :title="__('Lists')"
-    :sidebar-items="$shell['sidebarItems']"
-    :stats="$shell['sidebarStats']"
->
+<x-app-shell :sidebar-items="$shell['sidebarItems']">
 <div class="space-y-8">
 <x-app-content
     :title="$pageTitle"
@@ -176,23 +172,6 @@
                     @error('owner_note')<p class="form-error">{{ $message }}</p>@enderror
                 </div>
 
-                <div>
-                    <label for="description" class="form-label">
-                        {{ __('Description (optional)') }}
-                    </label>
-                    <textarea
-                        id="description"
-                        name="description"
-                        rows="3"
-                        x-model="form.description"
-                        placeholder="{{ __('Brief description of the gift') }}"
-                        class="form-textarea field-sizing-content min-h-20 @error('description') border-red-500 @enderror"
-                    ></textarea>
-                    @error('description')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
-                </div>
-
                 <div class="space-y-4 border-t border-gray-100 pt-5">
                     <div class="flex items-start gap-3">
                         <input type="hidden" name="most_wanted" value="0">
@@ -233,8 +212,8 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-2">
-                <p class="form-label">{{ __('Photo') }}</p>
+            <div class="order-first lg:order-none lg:col-span-2">
+                <p class="form-label hidden lg:block">{{ __('Photo') }}</p>
 
                 <input
                     type="file"
@@ -245,62 +224,62 @@
                     x-on:change="uploadImage($event)"
                 >
 
-                <div class="group relative aspect-square w-full rounded-2xl border border-stone-200 bg-white overflow-hidden cursor-pointer"
-                     x-on:click="$refs.imageInput.click()">
+                <div class="flex items-center gap-4 lg:block">
+                    <div class="group relative size-24 shrink-0 rounded-2xl border border-stone-200 bg-white overflow-hidden cursor-pointer lg:size-auto lg:aspect-square lg:w-full"
+                         x-on:click="$refs.imageInput.click()">
 
-                    <template x-if="gift.image_url_card">
-                        <img :src="gift.image_url_card" :alt="gift.title" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-                    </template>
+                        <template x-if="gift.image_url_card">
+                            <img :src="gift.image_url_card" :alt="gift.title" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        </template>
 
-                    <template x-if="!gift.image_url_card">
-                        <div class="w-full h-full bg-cream-100 flex items-center justify-center">
-                            <div class="text-center text-gray-400">
-                                <x-icons.image-placeholder class="w-12 h-12 mx-auto mb-2" />
-                                <p class="text-sm">{{ __('Add a photo') }}</p>
+                        <template x-if="!gift.image_url_card">
+                            <div class="w-full h-full bg-cream-100 flex items-center justify-center">
+                                <div class="text-center text-gray-400">
+                                    <x-icons.image-placeholder class="size-9 mx-auto lg:mb-2 lg:size-12" />
+                                    <p class="hidden text-sm lg:block">{{ __('Add a photo') }}</p>
+                                </div>
                             </div>
+                        </template>
+
+                        <div class="absolute inset-0 rounded-2xl border-2 border-dashed border-coral-500 bg-coral-50/90 flex items-center justify-center pointer-events-none"
+                             x-show="dragging && !uploading" x-cloak>
+                            <span class="bg-white text-coral-600 px-4 py-2 rounded-full text-sm font-semibold shadow-lg inline-flex items-center gap-2">
+                                <x-icons.image-placeholder class="w-4 h-4" />
+                                {{ __('Drop it here') }}
+                            </span>
                         </div>
-                    </template>
 
-                    <div class="absolute inset-0 rounded-2xl border-2 border-dashed border-coral-500 bg-coral-50/90 flex items-center justify-center pointer-events-none"
-                         x-show="dragging && !uploading" x-cloak>
-                        <span class="bg-white text-coral-600 px-4 py-2 rounded-full text-sm font-semibold shadow-lg inline-flex items-center gap-2">
-                            <x-icons.image-placeholder class="w-4 h-4" />
-                            {{ __('Drop it here') }}
-                        </span>
+                        <div class="absolute inset-0 bg-gray-900/40 flex items-center justify-center"
+                             x-show="uploading" x-cloak>
+                            <span class="bg-white/95 backdrop-blur-sm text-gray-700 p-2 rounded-full text-sm font-medium shadow-lg inline-flex items-center gap-2 lg:px-4">
+                                <x-icons.spinner class="w-4 h-4 animate-spin" />
+                                <span class="hidden lg:inline">{{ __('Uploading...') }}</span>
+                            </span>
+                        </div>
+
+                        <div class="absolute top-1.5 right-1.5 pointer-events-none lg:top-3 lg:right-3"
+                             x-show="uploadedRecently"
+                             x-cloak
+                             x-transition:enter="transition ease-out duration-200"
+                             x-transition:enter-start="opacity-0 -translate-y-1"
+                             x-transition:enter-end="opacity-100 translate-y-0"
+                             x-transition:leave="transition ease-in duration-300"
+                             x-transition:leave-start="opacity-100"
+                             x-transition:leave-end="opacity-0">
+                            <span class="bg-teal-500 text-white p-1 rounded-full text-sm font-semibold shadow-lg inline-flex items-center gap-1.5 lg:px-3 lg:py-1.5">
+                                <x-icons.check-circle class="w-4 h-4" />
+                                <span class="hidden lg:inline">{{ __('Saved') }}</span>
+                            </span>
+                        </div>
                     </div>
 
-                    <div class="absolute inset-0 bg-gray-900/40 flex items-center justify-center"
-                         x-show="uploading" x-cloak>
-                        <span class="bg-white/95 backdrop-blur-sm text-gray-700 px-4 py-2 rounded-full text-sm font-medium shadow-lg inline-flex items-center gap-2">
-                            <x-icons.spinner class="w-4 h-4 animate-spin" />
-                            {{ __('Uploading...') }}
-                        </span>
-                    </div>
-
-                    <div class="absolute top-3 right-3 pointer-events-none"
-                         x-show="uploadedRecently"
-                         x-cloak
-                         x-transition:enter="transition ease-out duration-200"
-                         x-transition:enter-start="opacity-0 -translate-y-1"
-                         x-transition:enter-end="opacity-100 translate-y-0"
-                         x-transition:leave="transition ease-in duration-300"
-                         x-transition:leave-start="opacity-100"
-                         x-transition:leave-end="opacity-0">
-                        <span class="bg-teal-500 text-white px-3 py-1.5 rounded-full text-sm font-semibold shadow-lg inline-flex items-center gap-1.5">
-                            <x-icons.check-circle class="w-4 h-4" />
-                            {{ __('Saved') }}
-                        </span>
-                    </div>
-                </div>
-
-                <div class="mt-2.5">
-                    <button type="button" class="btn-secondary" x-on:click="$refs.imageInput.click()" :disabled="uploading">
-                        <x-icons.image-placeholder class="w-4 h-4" />
-                        {{ __('Change photo') }}
+                    <button type="button" class="text-left lg:hidden" x-on:click="$refs.imageInput.click()" :disabled="uploading">
+                        <span class="form-label mb-0 block">{{ __('Photo') }}</span>
+                        <span class="block text-gray-500" x-text="gift.image_url_card ? @js(__('Tap to change it')) : @js(__('Tap to add a photo'))">{{ __('Tap to add a photo') }}</span>
                     </button>
                 </div>
 
-                <p class="form-help">{{ __('Paste a screenshot, drop a photo here or choose one') }}</p>
+                <p class="form-help hidden lg:block">{{ __('Paste a screenshot, drop a photo here or choose one') }}</p>
             </div>
         </div>
 
@@ -340,7 +319,7 @@
             edited: @js(old('edited_fields', [])),
             markEdited(name) {
                 const field = name === 'price' ? 'price_in_cents' : name;
-                if (['title', 'description', 'price_in_cents', 'currency', 'shop_name'].includes(field) && !this.edited.includes(field)) this.edited.push(field);
+                if (['title', 'price_in_cents', 'currency', 'shop_name'].includes(field) && !this.edited.includes(field)) this.edited.push(field);
             },
             dragging: false,
             dragDepth: 0,
@@ -380,7 +359,6 @@
                 url: @js(old('url', $gift->url)),
                 title: @js(old('title', $gift->title ?: $gift->suggestedTitle())),
                 shop_name: @js(old('shop_name', $gift->shop_name ?? $gift->siteName())),
-                description: @js(old('description', $gift->description)),
                 price: @js(old('price', $gift->getPriceAsDecimal())),
                 currency: @js(old('currency', $gift->currency ?? \App\Enums\SupportedCurrency::default()->value)),
                 allow_multiple_claims: @js((bool) old('allow_multiple_claims', $gift->allow_multiple_claims))
@@ -469,7 +447,7 @@
                                 this.gift.fetch_status = e.gift.fetch_status;
                                 this.gift.fetched_at = @js(__('Just now'));
 
-                                for (const field of ['title', 'description', 'currency']) {
+                                for (const field of ['title', 'currency']) {
                                     if (!this.edited.includes(field) && e.gift[field]) this.form[field] = e.gift[field];
                                 }
                                 if (!this.edited.includes('price_in_cents') && e.gift.price_in_cents != null) {

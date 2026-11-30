@@ -5,6 +5,5 @@
     <span class="flex h-11 w-11 items-center justify-center rounded-full bg-sunny-300 text-sunny-900 shadow-sm">
         <x-icons.plus class="h-5 w-5" />
     </span>
-    <span class="text-base font-semibold text-gray-900 group-hover:text-coral-600">{{ __('Another list?') }}</span>
-    <span class="text-sm text-gray-500">{{ __('One for your birthday, one for the holidays, one for the kids.') }}</span>
+    <span class="text-base font-semibold text-gray-900 group-hover:text-coral-600">{{ __('New list') }}</span>
 </a>

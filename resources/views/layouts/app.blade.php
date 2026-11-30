@@ -135,10 +135,7 @@
 
                     @auth
                         <div class="flex items-center gap-3 border-l border-cream-200 pl-4">
-                            <div class="hidden lg:block text-right">
-                                <p class="text-sm font-semibold text-gray-900 truncate max-w-36">{{ auth()->user()->name }}</p>
-                                <p class="text-xs text-gray-500">{{ __('Signed in') }}</p>
-                            </div>
+                            <p class="hidden lg:block text-sm font-semibold text-gray-900 truncate max-w-36">{{ auth()->user()->name }}</p>
                             <x-profile-dropdown :user="auth()->user()" />
                         </div>
                     @endauth
