@@ -2101,5 +2101,9 @@
     "Keep my reservation": "Garder ma réservation",
     "Reading gift details from shop pages": "Lecture des détails des cadeaux sur les pages des boutiques",
     "Gift links (product URLs)": "Liens des cadeaux (URL des produits)",
-    "November 29, 2026": "29 novembre 2026"
+    "November 29, 2026": "29 novembre 2026",
+    ":count group|:count groups": ":count groupe|:count groupes",
+    ":count not drawn yet": ":count sans tirage",
+    ":count person|:count people": ":count personne|:count personnes",
+    "Not drawn yet": "Pas encore tiré"
 }

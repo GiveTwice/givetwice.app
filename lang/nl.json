@@ -2101,5 +2101,9 @@
     "Keep my reservation": "Mijn reservatie houden",
     "Reading gift details from shop pages": "Cadeaugegevens van winkelpagina's lezen",
     "Gift links (product URLs)": "Cadeaulinks (product-URL's)",
-    "November 29, 2026": "29 november 2026"
+    "November 29, 2026": "29 november 2026",
+    ":count group|:count groups": ":count groep|:count groepen",
+    ":count not drawn yet": ":count nog niet getrokken",
+    ":count person|:count people": ":count persoon|:count personen",
+    "Not drawn yet": "Nog niet getrokken"
 }
