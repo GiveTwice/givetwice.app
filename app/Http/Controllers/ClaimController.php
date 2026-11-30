@@ -172,12 +172,12 @@ class ClaimController extends Controller
         return view($request->header('X-Reservation-Sheet') ? 'claims.sheet-content' : 'claims.anonymous', compact('gift', 'claim', 'list', 'late', 'alternatives', 'email', 'notice') + ['suggestion' => EmailSuggestion::for($email)]);
     }
 
-    public function confirm(string $locale, string $token, ConfirmClaimAction $action): View|RedirectResponse
+    public function confirm(string $locale, string $token, ConfirmClaimAction $action): Response|RedirectResponse
     {
         try {
             $claim = $action->execute($token);
         } catch (ClaimException $e) {
-            return view('claims.invalid-token');
+            return response()->view('claims.link-unavailable', [], 410);
         }
 
         Cookie::queue('reservation_'.$claim->gift_id, $claim->confirmation_token, 60 * 24 * 365);
