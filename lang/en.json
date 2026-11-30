@@ -1064,8 +1064,6 @@
     "Password reset tokens": "Password reset tokens",
     "Paste a link and we'll grab the details for you.": "Paste a link and we'll grab the details for you.",
     "Paste a link from any store, we grab the details": "Paste a link from any store, we grab the details",
-    "Paste a link or describe what you'd like.": "Paste a link or describe what you'd like.",
-    "Paste a product link and we'll fill in the details automatically, or just type what you'd like.": "Paste a link and we'll do the heavy lifting, or just describe your gift.",
     "Paste it and we'll grab the title, image, and price automatically.": "Paste it and we'll grab the title, image, and price automatically.",
     "Paste it here": "Paste it here",
     "Payment Required": "Payment Required",
@@ -1730,7 +1728,6 @@
     "has a wishlist on GiveTwice": "has a wishlist on GiveTwice",
     "hasn't made a wishlist yet.": "hasn't made a wishlist yet.",
     "housewarming wishlist": "housewarming wishlist",
-    "https://www.bol.com/nl/... or describe your gift": "https://www.bol.com/nl/... or describe your gift",
     "invited you to collaborate on": "invited you to collaborate on",
     "is waiting to find out who's buying for them. That someone drew you. Don't leave them hanging.": "is waiting to find out who's buying for them. That someone drew you. Don't leave them hanging.",
     "item|items": "item|items",
@@ -1908,12 +1905,6 @@
     "Taken from the link. Price and photo will follow.": "Taken from the link. Price and photo will follow.",
     "Don't wait, I'll fill it in myself": "Don't wait, I'll fill it in myself",
     "We never overwrite what you fill in.": "We never overwrite what you fill in.",
-    "Try these too": "Try these too",
-    "A link: we look for the photo and price": "A link: we look for the photo and price",
-    "Something with dinosaurs, size 128": "Something with dinosaurs, size 128",
-    "Just words work too": "Just words work too",
-    "AVA gift voucher": "AVA gift voucher",
-    "A gift voucher from a shop": "A gift voucher from a shop",
     "What would you like?": "What would you like?",
     "Paste a shop link, or just type your wish.": "Paste a shop link, or just type your wish.",
     "Link or wish": "Link or wish",
@@ -2081,5 +2072,7 @@
     "Not joined yet": "Not joined yet",
     "Cancel invite": "Cancel invite",
     "Remove :name": "Remove :name",
-    "Cancel the invite for :email": "Cancel the invite for :email"
+    "Cancel the invite for :email": "Cancel the invite for :email",
+    "Paste a link or describe it": "Paste a link or describe it",
+    "Paste a link and we'll grab the photo and price.": "Paste a link and we'll grab the photo and price."
 }

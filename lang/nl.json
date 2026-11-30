@@ -1064,8 +1064,6 @@
     "Password reset tokens": "Wachtwoord-resettokens",
     "Paste a link and we'll grab the details for you.": "Plak een link en we halen de details voor je op.",
     "Paste a link from any store, we grab the details": "Plak een link van een webshop, we halen de details op",
-    "Paste a link or describe what you'd like.": "Plak een link of beschrijf wat je wilt.",
-    "Paste a product link and we'll fill in the details automatically, or just type what you'd like.": "Plak een link en wij doen het zware werk, of beschrijf gewoon je cadeau.",
     "Paste it and we'll grab the title, image, and price automatically.": "Plak de link en we halen de titel, afbeelding en prijs automatisch op.",
     "Paste it here": "Plak het hier",
     "Payment Required": "Betaling vereist",
@@ -1730,7 +1728,6 @@
     "has a wishlist on GiveTwice": "heeft een wensenlijst op GiveTwice",
     "hasn't made a wishlist yet.": "heeft nog geen wensenlijst gemaakt.",
     "housewarming wishlist": "housewarming verlanglijst",
-    "https://www.bol.com/nl/... or describe your gift": "https://www.bol.com/nl/... of beschrijf je cadeau",
     "invited you to collaborate on": "nodigt je uit om samen te werken aan",
     "is waiting to find out who's buying for them. That someone drew you. Don't leave them hanging.": "wacht erop te ontdekken wie er voor hen koopt. Die iemand heeft jou getrokken. Laat ze niet hangen.",
     "item|items": "item|items",
@@ -1908,12 +1905,6 @@
     "Taken from the link. Price and photo will follow.": "Uit de link gehaald. Prijs en foto volgen.",
     "Don't wait, I'll fill it in myself": "Niet wachten, ik vul het zelf in",
     "We never overwrite what you fill in.": "Wat jij invult, overschrijven we nooit.",
-    "Try these too": "Zo kan het ook",
-    "A link: we look for the photo and price": "Een link: wij zoeken foto en prijs",
-    "Something with dinosaurs, size 128": "Iets met dino’s, maat 128",
-    "Just words work too": "Gewoon tekst mag ook",
-    "AVA gift voucher": "Cadeaubon AVA",
-    "A gift voucher from a shop": "Een cadeaubon van een winkel",
     "What would you like?": "Wat wil je graag?",
     "Paste a shop link, or just type your wish.": "Plak een link uit een webshop, of typ gewoon wat je wil.",
     "Link or wish": "Link of wens",
@@ -2081,5 +2072,7 @@
     "Not joined yet": "Nog niet meegedaan",
     "Cancel invite": "Uitnodiging intrekken",
     "Remove :name": ":name verwijderen",
-    "Cancel the invite for :email": "Uitnodiging voor :email intrekken"
+    "Cancel the invite for :email": "Uitnodiging voor :email intrekken",
+    "Paste a link or describe it": "Plak een link of beschrijf het",
+    "Paste a link and we'll grab the photo and price.": "Plak een link, dan zoeken wij de foto en prijs."
 }

@@ -1064,8 +1064,6 @@
     "Password reset tokens": "Jetons de réinitialisation de mot de passe",
     "Paste a link and we'll grab the details for you.": "Colle un lien et on récupère les détails pour toi.",
     "Paste a link from any store, we grab the details": "Colle un lien de n'importe quelle boutique, on récupère les détails",
-    "Paste a link or describe what you'd like.": "Colle un lien ou décris ce que tu aimerais.",
-    "Paste a product link and we'll fill in the details automatically, or just type what you'd like.": "Colle un lien et on s'occupe du reste, ou décris simplement ton cadeau.",
     "Paste it and we'll grab the title, image, and price automatically.": "Colle-le et on récupère le titre, l'image et le prix automatiquement.",
     "Paste it here": "Colle-la ici",
     "Payment Required": "Paiement requis",
@@ -1730,7 +1728,6 @@
     "has a wishlist on GiveTwice": "a une liste de souhaits sur GiveTwice",
     "hasn't made a wishlist yet.": "n'a pas encore créé de liste de souhaits.",
     "housewarming wishlist": "liste de crémaillère",
-    "https://www.bol.com/nl/... or describe your gift": "https://www.bol.com/nl/... ou décrivez votre cadeau",
     "invited you to collaborate on": "vous invite à collaborer sur",
     "is waiting to find out who's buying for them. That someone drew you. Don't leave them hanging.": "attend de savoir qui achète pour eux. Ce quelqu'un t'a tiré(e). Ne les laisse pas attendre.",
     "item|items": "article|articles",
@@ -1908,12 +1905,6 @@
     "Taken from the link. Price and photo will follow.": "Trouvé dans le lien. Le prix et la photo suivront.",
     "Don't wait, I'll fill it in myself": "Je préfère remplir moi-même",
     "We never overwrite what you fill in.": "On ne remplace jamais ce que tu remplis.",
-    "Try these too": "Ça marche aussi comme ça",
-    "A link: we look for the photo and price": "Un lien : on cherche la photo et le prix",
-    "Something with dinosaurs, size 128": "Un truc avec des dinosaures, taille 128",
-    "Just words work too": "Quelques mots suffisent aussi",
-    "AVA gift voucher": "Bon cadeau AVA",
-    "A gift voucher from a shop": "Un bon cadeau d’une boutique",
     "What would you like?": "Qu’est-ce qui te ferait plaisir ?",
     "Paste a shop link, or just type your wish.": "Colle un lien de boutique, ou écris simplement ton envie.",
     "Link or wish": "Lien ou envie",
@@ -2081,5 +2072,7 @@
     "Not joined yet": "Pas encore là",
     "Cancel invite": "Annuler l'invitation",
     "Remove :name": "Retirer :name",
-    "Cancel the invite for :email": "Annuler l'invitation pour :email"
+    "Cancel the invite for :email": "Annuler l'invitation pour :email",
+    "Paste a link or describe it": "Colle un lien ou décris-le",
+    "Paste a link and we'll grab the photo and price.": "Colle un lien, on s'occupe de la photo et du prix."
 }
