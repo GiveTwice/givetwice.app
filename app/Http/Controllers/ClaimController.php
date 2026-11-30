@@ -117,19 +117,21 @@ class ClaimController extends Controller
     public function undo(Request $request, string $locale, Claim $claim): View|RedirectResponse
     {
         abort_unless(hash_equals(hash('sha256', $claim->recipientEmail()), $request->string('email')->toString()), 403);
-        if ($request->isMethod('post')) {
-            $gift = $claim->gift;
-            $claim->delete();
-
-            return redirect($gift && ! $gift->trashed() ? route('claim.anonymous.form', ['locale' => $locale, 'gift' => $gift]) : route('reservations.index', ['locale' => $locale]))->with('success', __('Reservation cancelled. The gift is free again.'));
-        }
-
         $list = GiftList::find($claim->reservation['list_id'] ?? null);
+        $listUrl = $list && ! $claim->isRemoved() ? $list->getPublicUrl($locale) : null;
+        if ($request->isMethod('post')) {
+            $claim->delete();
+            if ($listUrl) {
+                return redirect($listUrl)->with('notice', __('Reservation cancelled. The gift is free again.'));
+            }
+
+            return redirect()->route('reservations.index', ['locale' => $locale])->with('success', __('Reservation cancelled. The gift is free again.'));
+        }
 
         return view('claims.undo', [
             'claim' => $claim,
             'list' => $list,
-            'keepUrl' => $list && ! $claim->isRemoved() ? $list->getPublicUrl($locale) : route('reservations.index', ['locale' => $locale]),
+            'keepUrl' => $listUrl ?? route('reservations.index', ['locale' => $locale]),
         ]);
     }
 
@@ -170,12 +172,12 @@ class ClaimController extends Controller
         return view($request->header('X-Reservation-Sheet') ? 'claims.sheet-content' : 'claims.anonymous', compact('gift', 'claim', 'list', 'late', 'alternatives', 'email', 'notice') + ['suggestion' => EmailSuggestion::for($email)]);
     }
 
-    public function confirm(string $locale, string $token, ConfirmClaimAction $action): View|RedirectResponse
+    public function confirm(string $locale, string $token, ConfirmClaimAction $action): Response|RedirectResponse
     {
         try {
             $claim = $action->execute($token);
         } catch (ClaimException $e) {
-            return view('claims.invalid-token');
+            return response()->view('claims.link-unavailable', [], 410);
         }
 
         Cookie::queue('reservation_'.$claim->gift_id, $claim->confirmation_token, 60 * 24 * 365);

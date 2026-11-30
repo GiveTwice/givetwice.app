@@ -36,3 +36,7 @@ it('explains expired and already cancelled undo links without changing any reser
     $this->claim->delete();
     $this->get($url)->assertGone()->assertViewIs('claims.link-unavailable');
 });
+
+it('answers an unknown confirmation link with the expired link page', function () {
+    $this->get('/en/claim/confirm/unknown-token')->assertGone()->assertViewIs('claims.link-unavailable');
+});

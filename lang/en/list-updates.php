@@ -9,5 +9,4 @@ return [
     'settings' => 'Manage your notifications',
     'edited' => 'Edited',
     'stop' => 'Stop updates for this list',
-    'stopped' => 'You will get no more updates for this list.',
 ];

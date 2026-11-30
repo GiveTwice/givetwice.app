@@ -45,6 +45,11 @@ class PublicListController extends Controller
                 $query->where('currency', 'EUR')->where('price_in_cents', '<', 2000);
             }
         }
+        if (! $isOwner) {
+            $query->reorder()
+                ->orderByRaw('case when gifts.allow_multiple_claims = 0 and exists (select 1 from claims where claims.gift_id = gifts.id and claims.confirmed_at is not null) then 1 else 0 end')
+                ->orderByPivot('sort_order');
+        }
         $gifts = $query->orderBy('gifts.id')->paginate(100)->withQueryString();
         if (! $showReservations) {
             $gifts->each(fn ($gift) => $gift->setRelation('claims', collect()));

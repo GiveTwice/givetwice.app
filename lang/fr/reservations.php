@@ -27,8 +27,6 @@ return [
     'new' => 'Je prends la version modifiée',
     'old' => 'Je garde la version précédente',
     'release' => 'Je ne réserve plus ce cadeau',
-    'mute' => 'Plus de mails pour la liste de :owner',
-    'muted' => 'Les mails pour cette liste sont désactivés.',
     'list_changed' => ':list : tes cadeaux réservés ont changé',
     'list_removed' => ':list : :gift a été retiré',
     'removed_summary' => 'Ce cadeau ne figure plus sur :list. Tu l’as déjà acheté ? Tu peux le garder dans ton historique.',

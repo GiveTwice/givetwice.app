@@ -115,6 +115,17 @@ it('sends a buyer who keeps the reservation back to the list, or to the unsigned
     $this->get(route('reservations.index', ['locale' => 'en']))->assertOk()->assertDontSeeText($claim->reservation['title']);
 });
 
+it('sends a buyer who undoes from the mail back to the list with a note, or to the reservations page once the list is gone', function () {
+    $claim = Claim::factory()->anonymous()->confirmed()->create(['gift_id' => $this->gift->id]);
+    $this->post((new ReservationMail($claim))->undoUrl)->assertRedirect($this->list->getPublicUrl('en'))->assertSessionHas('notice')->assertSessionMissing('success');
+    $this->get($this->list->getPublicUrl('en'))->assertSee('role="status"', false);
+    $claim = Claim::factory()->anonymous()->confirmed()->create(['gift_id' => $this->gift->id]);
+    $undoUrl = (new ReservationMail($claim))->undoUrl;
+    $this->list->delete();
+    $this->post($undoUrl)->assertRedirect(route('reservations.index', ['locale' => 'en']))->assertSessionHas('success');
+    expect($this->gift->fresh()->isClaimed())->toBeFalse();
+});
+
 it('shows the saved reservation on the undo page after the gift and its list are gone', function (string $delete) {
     $this->list->update(['occasion' => 'birthday', 'occasion_date' => '2027-03-12']);
     $claim = Claim::factory()->anonymous()->confirmed()->create(['gift_id' => $this->gift->id]);
