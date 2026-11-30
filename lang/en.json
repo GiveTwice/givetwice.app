@@ -2107,5 +2107,7 @@
     ":count person|:count people": ":count person|:count people",
     "Not drawn yet": "Not drawn yet",
     "See :count wish|See all :count wishes": "See :count wish|See all :count wishes",
-    "Add your own wishlist": "Add your own wishlist"
+    "Add your own wishlist": "Add your own wishlist",
+    "Link my :name": "Link my :name",
+    "Make a new list instead": "Make a new list instead"
 }

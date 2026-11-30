@@ -15,7 +15,7 @@ class ExchangeWishlistController extends Controller
     {
         return view('exchanges.wishlist', [
             'participant' => GiftExchangeParticipant::forReveal($token),
-            'lists' => GiftList::where('creator_id', auth()->id())->get(),
+            'lists' => GiftList::where('creator_id', auth()->id())->orderByDesc('is_default')->latest()->get(),
         ]);
     }
 

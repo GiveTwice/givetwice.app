@@ -158,6 +158,18 @@ describe('Secret Santa v2', function () {
         expect($participant->fresh()->defaultWishlist()->name)->toBe('My new wishes');
     });
 
+    it('offers the default list first, then the newest, when linking a wishlist', function () {
+        app(PerformDrawAction::class)->execute($this->exchange);
+        $user = User::factory()->create();
+        $default = GiftList::factory()->default()->create(['creator_id' => $user->id, 'created_at' => now()->subWeek()]);
+        $older = GiftList::factory()->create(['creator_id' => $user->id, 'created_at' => now()->subDay()]);
+        $newest = GiftList::factory()->create(['creator_id' => $user->id]);
+
+        $this->actingAs($user)->get($this->participants[0]->revealUrl().'/wishlist')
+            ->assertOk()
+            ->assertViewHas('lists', fn ($lists) => $lists->pluck('id')->all() === [$default->id, $newest->id, $older->id]);
+    });
+
     it('previews two gifts on the reveal but counts the whole wishlist', function () {
         app(PerformDrawAction::class)->execute($this->exchange);
         $participant = $this->participants[0];

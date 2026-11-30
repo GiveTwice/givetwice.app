@@ -2107,5 +2107,7 @@
     ":count person|:count people": ":count persoon|:count personen",
     "Not drawn yet": "Nog niet getrokken",
     "See :count wish|See all :count wishes": "Bekijk :count wens|Bekijk alle :count wensen",
-    "Add your own wishlist": "Maak je eigen lijstje"
+    "Add your own wishlist": "Maak je eigen lijstje",
+    "Link my :name": "Mijn :name koppelen",
+    "Make a new list instead": "Liever een nieuw lijstje"
 }
