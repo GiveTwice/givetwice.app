@@ -230,6 +230,7 @@ class GiftExchangeController extends Controller
             'revealed' => $revealed,
             'participantHasWishlist' => (bool) $participant->defaultWishlist(),
             'gifts' => $wishlist?->gifts()->with('media')->limit(2)->get(),
+            'giftCount' => $wishlist?->gifts()->count() ?? 0,
         ])->header('Cache-Control', 'private, no-store')->header('Referrer-Policy', 'no-referrer');
     }
 }

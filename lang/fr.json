@@ -136,7 +136,6 @@
     "Back": "Retour",
     "Back to About": "Retour à À propos",
     "Back to Home": "Retour à l'accueil",
-    "Back to Login": "Retour à la connexion",
     "Back to Privacy Policy": "Retour à la Politique de confidentialité",
     "Back to dashboard": "Retour au tableau de bord",
     "Back to list": "Retour à la liste",
@@ -2098,5 +2097,16 @@
     "Keep my reservation": "Garder ma réservation",
     "Reading gift details from shop pages": "Lecture des détails des cadeaux sur les pages des boutiques",
     "Gift links (product URLs)": "Liens des cadeaux (URL des produits)",
-    "November 29, 2026": "29 novembre 2026"
+    "November 29, 2026": "29 novembre 2026",
+    ":count group|:count groups": ":count groupe|:count groupes",
+    ":count not drawn yet": ":count sans tirage",
+    ":count person|:count people": ":count personne|:count personnes",
+    "Not drawn yet": "Pas encore tiré",
+    "See :count wish|See all :count wishes": "Voir :count souhait|Voir les :count souhaits",
+    "Add your own wishlist": "Ajoute ta propre liste",
+    "Link my :name": "Associer ma liste « :name »",
+    "Make a new list instead": "Créer une nouvelle liste",
+    "If :email has an account, the reset link is on its way.": "Si :email a un compte, le lien de réinitialisation est en route.",
+    "Use another email": "Autre adresse e-mail",
+    "Back to login": "Retour à la connexion"
 }

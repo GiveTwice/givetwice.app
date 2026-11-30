@@ -136,7 +136,6 @@
     "Back": "Back",
     "Back to About": "Back to About",
     "Back to Home": "Back to Home",
-    "Back to Login": "Back to Login",
     "Back to Privacy Policy": "Back to Privacy Policy",
     "Back to dashboard": "Back to dashboard",
     "Back to list": "Back to list",
@@ -2098,5 +2097,16 @@
     "Keep my reservation": "Keep my reservation",
     "Reading gift details from shop pages": "Reading gift details from shop pages",
     "Gift links (product URLs)": "Gift links (product URLs)",
-    "November 29, 2026": "November 29, 2026"
+    "November 29, 2026": "November 29, 2026",
+    ":count group|:count groups": ":count group|:count groups",
+    ":count not drawn yet": ":count not drawn yet",
+    ":count person|:count people": ":count person|:count people",
+    "Not drawn yet": "Not drawn yet",
+    "See :count wish|See all :count wishes": "See :count wish|See all :count wishes",
+    "Add your own wishlist": "Add your own wishlist",
+    "Link my :name": "Link my :name",
+    "Make a new list instead": "Make a new list instead",
+    "If :email has an account, the reset link is on its way.": "If :email has an account, the reset link is on its way.",
+    "Use another email": "Use another email",
+    "Back to login": "Back to login"
 }

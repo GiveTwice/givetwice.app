@@ -136,7 +136,6 @@
     "Back": "Terug",
     "Back to About": "Terug naar Over ons",
     "Back to Home": "Terug naar Home",
-    "Back to Login": "Terug naar inloggen",
     "Back to Privacy Policy": "Terug naar Privacybeleid",
     "Back to dashboard": "Terug naar dashboard",
     "Back to list": "Terug naar lijst",
@@ -2098,5 +2097,16 @@
     "Keep my reservation": "Mijn reservatie houden",
     "Reading gift details from shop pages": "Cadeaugegevens van winkelpagina's lezen",
     "Gift links (product URLs)": "Cadeaulinks (product-URL's)",
-    "November 29, 2026": "29 november 2026"
+    "November 29, 2026": "29 november 2026",
+    ":count group|:count groups": ":count groep|:count groepen",
+    ":count not drawn yet": ":count nog niet getrokken",
+    ":count person|:count people": ":count persoon|:count personen",
+    "Not drawn yet": "Nog niet getrokken",
+    "See :count wish|See all :count wishes": "Bekijk :count wens|Bekijk alle :count wensen",
+    "Add your own wishlist": "Maak je eigen lijstje",
+    "Link my :name": "Mijn :name koppelen",
+    "Make a new list instead": "Liever een nieuw lijstje",
+    "If :email has an account, the reset link is on its way.": "Heeft :email een account? Dan is de resetlink onderweg.",
+    "Use another email": "Ander e-mailadres",
+    "Back to login": "Terug naar inloggen"
 }
