@@ -136,7 +136,6 @@
     "Back": "Terug",
     "Back to About": "Terug naar Over ons",
     "Back to Home": "Terug naar Home",
-    "Back to Login": "Terug naar inloggen",
     "Back to Privacy Policy": "Terug naar Privacybeleid",
     "Back to dashboard": "Terug naar dashboard",
     "Back to list": "Terug naar lijst",
@@ -2109,5 +2108,8 @@
     "See :count wish|See all :count wishes": "Bekijk :count wens|Bekijk alle :count wensen",
     "Add your own wishlist": "Maak je eigen lijstje",
     "Link my :name": "Mijn :name koppelen",
-    "Make a new list instead": "Liever een nieuw lijstje"
+    "Make a new list instead": "Liever een nieuw lijstje",
+    "If :email has an account, the reset link is on its way.": "Heeft :email een account? Dan is de resetlink onderweg.",
+    "Use another email": "Ander e-mailadres",
+    "Back to login": "Terug naar inloggen"
 }

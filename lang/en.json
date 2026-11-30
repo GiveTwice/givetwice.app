@@ -136,7 +136,6 @@
     "Back": "Back",
     "Back to About": "Back to About",
     "Back to Home": "Back to Home",
-    "Back to Login": "Back to Login",
     "Back to Privacy Policy": "Back to Privacy Policy",
     "Back to dashboard": "Back to dashboard",
     "Back to list": "Back to list",
@@ -2109,5 +2108,8 @@
     "See :count wish|See all :count wishes": "See :count wish|See all :count wishes",
     "Add your own wishlist": "Add your own wishlist",
     "Link my :name": "Link my :name",
-    "Make a new list instead": "Make a new list instead"
+    "Make a new list instead": "Make a new list instead",
+    "If :email has an account, the reset link is on its way.": "If :email has an account, the reset link is on its way.",
+    "Use another email": "Use another email",
+    "Back to login": "Back to login"
 }
