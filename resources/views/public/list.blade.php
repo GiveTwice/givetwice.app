@@ -43,7 +43,11 @@
                         <button type="button" x-on:click="toggle()" :disabled="loading" class="btn-secondary" x-text="following ? @js(__('Unfollow')) : @js(__('Follow'))"></button>
                     </div>
                 @endauth
-                <a href="{{ route('reservations.index', ['locale' => app()->getLocale()]) }}" class="btn-secondary">{{ __('All my reservations') }}</a>
+                @if($myReservationGiftIds->isNotEmpty())
+                    <p class="text-sm font-semibold text-teal-800" data-my-reservations>{{ __('You reserved :count here.', ['count' => $myReservationGiftIds->count()]) }} <a href="{{ route('reservations.index', ['locale' => app()->getLocale()]) }}" class="text-coral-600 hover:text-coral-700">{{ __('See all') }}</a></p>
+                @else
+                    <a href="{{ route('reservations.index', ['locale' => app()->getLocale()]) }}" class="text-sm text-gray-600 hover:text-coral-600">{{ __('All my reservations') }}</a>
+                @endif
             @endif
         </div>
     </header>
@@ -97,20 +101,5 @@
             </dialog>
         </div>
     @endif
-<div class="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-sm text-gray-700">
-    <div class="flex items-center gap-2">
-        <x-icons.shield-check class="w-5 h-5 text-teal-500" />
-        <span>{{ __('Privacy protected') }}</span>
-    </div>
-    <div class="flex items-center gap-2">
-        <x-icons.dollar-circle class="w-5 h-5 text-teal-500" />
-        <span>{{ __('100% free to use') }}</span>
-    </div>
-    <div class="flex items-center gap-2">
-        <x-icons.heart class="w-5 h-5 text-coral-500" />
-        <span>{{ __('Our charity plan') }}</span>
-    </div>
-</div>
-
 </div>
 @endsection

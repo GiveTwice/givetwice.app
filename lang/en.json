@@ -5,7 +5,6 @@
     "1. Add your favorite items": "1. Add your favorite items",
     "1. Information we collect": "1. Information we collect",
     "10. Cookies": "10. Cookies",
-    "100% free to use": "100% free to use",
     "11. Changes to this policy": "11. Changes to this policy",
     "12. Contact us": "12. Contact us",
     "2. How we use your information": "2. How we use your information",
@@ -1104,7 +1103,6 @@
     "Privacy Policy": "Privacy Policy",
     "Privacy Policy for :app": "Privacy Policy for :app",
     "Privacy policy": "Privacy policy",
-    "Privacy protected": "Privacy protected",
     "Product": "Product",
     "Product URL": "Product URL",
     "Product name": "Product name",
@@ -2075,8 +2073,6 @@
     "No duplicate gifts": "No duplicate gifts",
     "Birthday wishlist": "Birthday wishlist",
     "Reserve": "Reserve",
-    "Already reserved": "Already reserved",
-    "View my reservation": "View my reservation",
     "On for all lists": "On for all lists",
     "Email me": "Email me",
     "Photo": "Photo",
@@ -2101,5 +2097,7 @@
     "Keep my reservation": "Keep my reservation",
     "Reading gift details from shop pages": "Reading gift details from shop pages",
     "Gift links (product URLs)": "Gift links (product URLs)",
-    "November 29, 2026": "November 29, 2026"
+    "November 29, 2026": "November 29, 2026",
+    "You reserved :count here.": "You reserved :count here.",
+    "See all": "See all"
 }

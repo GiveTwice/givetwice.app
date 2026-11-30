@@ -86,11 +86,21 @@ describe('reservation visibility', function () {
 });
 
 describe('buyer list', function () {
-    it('uses saved order regardless of reservation state', function () {
-        $response = $this->get($this->list->getPublicUrl('en'))->assertOk();
-        expect($response->viewData('gifts')->pluck('id')->all())->toBe([$this->reserved->id, $this->free->id, $this->multiple->id]);
-        expect($response->viewData('availableGifts'))->toBe(2);
+    it('shows free gifts first and keeps the saved order inside each group', function () {
+        $lastReserved = Gift::factory()->create();
+        $firstFree = Gift::factory()->create();
+        $pending = Gift::factory()->create();
+        $this->list->gifts()->attach([$lastReserved->id => ['sort_order' => 5], $firstFree->id => ['sort_order' => 0], $pending->id => ['sort_order' => 4]]);
+        foreach ([$this->reserved, $this->multiple, $this->free] as $index => $gift) {
+            $this->list->gifts()->updateExistingPivot($gift->id, ['sort_order' => $index + 1]);
+        }
+        Claim::factory()->create(['gift_id' => $lastReserved->id]);
+        Claim::factory()->create(['gift_id' => $pending->id, 'confirmed_at' => null]);
 
+        $response = $this->get($this->list->getPublicUrl('en'))->assertOk();
+
+        expect($response->viewData('gifts')->pluck('id')->all())->toBe([$firstFree->id, $this->multiple->id, $this->free->id, $pending->id, $this->reserved->id, $lastReserved->id]);
+        expect($response->viewData('availableGifts'))->toBe(4);
     });
 
     it('filters free gifts and euro prices below twenty', function (string $filter, array $expected) {

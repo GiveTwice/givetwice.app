@@ -5,7 +5,6 @@
     "1. Add your favorite items": "1. Voeg je favoriete items toe",
     "1. Information we collect": "1. Informatie die we verzamelen",
     "10. Cookies": "10. Cookies",
-    "100% free to use": "100% gratis te gebruiken",
     "11. Changes to this policy": "11. Wijzigingen in dit beleid",
     "12. Contact us": "12. Neem contact met ons op",
     "2. How we use your information": "2. Hoe we je informatie gebruiken",
@@ -1104,7 +1103,6 @@
     "Privacy Policy": "Privacybeleid",
     "Privacy Policy for :app": "Privacybeleid voor :app",
     "Privacy policy": "Privacybeleid",
-    "Privacy protected": "Privacy beschermd",
     "Product": "Product",
     "Product URL": "Product URL",
     "Product name": "Productnaam",
@@ -2058,7 +2056,7 @@
     "This invitation expires in 30 days.": "Deze uitnodiging is 30 dagen geldig.",
     "Photo (optional)": "Foto (optioneel)",
     "Choose a list": "Kies een lijstje",
-    "Reserved by you": "Door jou gereserveerd",
+    "Reserved by you": "Jouw reservering",
     "Your reservations are one click away. This link works for 30 minutes.": "Hier zijn je reservaties. Deze link werkt 30 minuten.",
     "This reservation link no longer works": "Deze reservatielink werkt niet meer",
     "It may have expired, or the reservation was already cancelled. Request a fresh link to see your current reservations.": "De link is verlopen of je reservatie is al geannuleerd. Vraag een nieuwe link voor je huidige reservaties.",
@@ -2075,8 +2073,6 @@
     "No duplicate gifts": "Geen dubbele cadeaus",
     "Birthday wishlist": "Verjaardagslijstje",
     "Reserve": "Reserveren",
-    "Already reserved": "Al gereserveerd",
-    "View my reservation": "Mijn reservatie bekijken",
     "On for all lists": "Aan voor alle lijstjes",
     "Email me": "Mail me",
     "Photo": "Foto",
@@ -2101,5 +2097,7 @@
     "Keep my reservation": "Mijn reservatie houden",
     "Reading gift details from shop pages": "Cadeaugegevens van winkelpagina's lezen",
     "Gift links (product URLs)": "Cadeaulinks (product-URL's)",
-    "November 29, 2026": "29 november 2026"
+    "November 29, 2026": "29 november 2026",
+    "You reserved :count here.": "Je hebt er hier :count gereserveerd.",
+    "See all": "Bekijk ze"
 }
