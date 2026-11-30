@@ -20,6 +20,24 @@ it('lands on the new list page after creating a list', function () {
     $this->get('/en/list/'.$list->slug)->assertOk()->assertViewHas('list', fn ($shown) => $shown->is($list));
 });
 
+it('saves the occasion and its date when creating a list', function () {
+    $this->actingAs($this->owner)->post('/en/lists', [
+        'name' => 'Birthday',
+        'occasion' => 'birthday',
+        'occasion_date' => '2027-03-14',
+    ])->assertSessionHasNoErrors();
+
+    $list = $this->owner->lists()->where('name', 'Birthday')->sole();
+    expect($list->occasion)->toBe('birthday')
+        ->and($list->occasion_date->format('Y-m-d'))->toBe('2027-03-14');
+});
+
+it('rejects an unknown occasion when creating a list', function () {
+    $this->actingAs($this->owner)
+        ->post('/en/lists', ['name' => 'Party', 'occasion' => 'halloween'])
+        ->assertSessionHasErrors('occasion');
+});
+
 it('returns to the list page after editing the list', function () {
     $this->actingAs($this->owner)
         ->put('/en/list/'.$this->list->slug, ['name' => 'Sinterklaas'])

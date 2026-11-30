@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateListRequest;
 use App\Models\GiftList;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ListController extends Controller
@@ -37,13 +38,18 @@ class ListController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'occasion' => ['nullable', Rule::in(['sinterklaas', 'christmas', 'birthday', 'other'])],
+            'occasion_date' => ['nullable', 'date_format:Y-m-d'],
+        ], [
+            'occasion.in' => __('Pick an occasion from the list.'),
+            'occasion_date.date_format' => __('Pick a valid date.'),
         ]);
 
         $list = $action->execute(
             $request->user(),
             $validated['name'],
-            $validated['description'] ?? null,
+            occasion: $validated['occasion'] ?? null,
+            occasionDate: $validated['occasion_date'] ?? null,
         );
 
         return redirect()

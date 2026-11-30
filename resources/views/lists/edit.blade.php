@@ -36,7 +36,7 @@
                         name="name"
                         value="{{ old('name', $list->name) }}"
                         required
-                        placeholder="{{ __('e.g., Birthday 2025, Christmas Wishlist') }}"
+                        placeholder="{{ __('e.g. Birthday, Christmas') }}"
                         class="form-input @error('name') border-red-500 @enderror"
                     >
                     @error('name')
