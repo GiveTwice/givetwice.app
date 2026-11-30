@@ -431,7 +431,6 @@
     "Create your first wishlist in about a minute.": "Maak je eerste verlanglijstje in ongeveer een minuut.",
     "Create your list before they ask. They always ask.": "Maak je lijst voordat ze vragen. Ze vragen altijd.",
     "Create your wishlist": "Maak je verlanglijstje",
-    "Created": "Aangemaakt",
     "Criteria-based": "Op basis van criteria",
     "Cross Necklace": "Kruisketting",
     "Cuddly Toy": "Cuddly Toy",
@@ -894,7 +893,6 @@
     "Link to exact products. Size, color, edition. Even Sinterklaas appreciates clear instructions.": "Link to exact products. Size, color, edition. Even Sinterklaas appreciates clear instructions.",
     "Link to exactly the product you want. Size, color, everything.": "Link naar exact het product dat je wilt. Maat, kleur, alles.",
     "Link to the exact item. After years together, they know you - but the right shade of blue still helps.": "Link to the exact item. After years together, they know you - but the right shade of blue still helps.",
-    "List Info": "Lijstinfo",
     "List Type": "Lijsttype",
     "List created successfully.": "Lijst aangemaakt.",
     "List deleted successfully.": "Lijst verwijderd.",
@@ -1262,7 +1260,6 @@
     "Share your list early and let everyone shop at their own pace. No more December 23rd panic.": "Deel je lijst vroeg en laat iedereen op hun eigen tempo winkelen. Geen 23 december paniek meer.",
     "Share your list with family so everyone can coordinate. No duplicate presents under the pakjesavond tree.": "Share your list with family so everyone can coordinate. No duplicate presents under the pakjesavond tree.",
     "Share your wishlist": "Deel je verlanglijstje",
-    "Shareable link": "Deelbare link",
     "Sharing what you want isn't demanding. It's helping your family show their love in ways you'll appreciate.": "Delen wat je wilt is niet veeleisend. Het helpt je familie hun liefde te tonen op manieren die je waardeert.",
     "Shop anywhere": "Shop overal",
     "Show all": "Toon alles",
@@ -1961,7 +1958,6 @@
     "In the Netherlands, presents are opened on 5 December. Pick the date that suits your family.": "In Nederland is het pakjesavond op 5 december. Kies wat bij jullie past.",
     "Spoiler mode": "Spoilermodus",
     "Show reservations? This will spoil the surprise.": "Reserveringen bekijken? Dan is de verrassing eraf.",
-    "When on, you see which gifts are reserved. Useful when you manage a list for someone else.": "Aan: je ziet welke cadeaus al gereserveerd zijn. Handig voor een lijstje dat je voor iemand anders beheert.",
     "Pick an occasion from the list.": "Kies een gelegenheid uit de lijst.",
     "Pick a valid date.": "Kies een geldige datum.",
     "Confirm that you want to see reservations.": "Bevestig dat je de reserveringen wilt zien.",
@@ -2065,7 +2061,6 @@
     "Open a shared list and choose Follow. Reserving while logged in follows that list too.": "Open een gedeeld lijstje en kies Volgen. Reserveer je ingelogd, dan volg je dat lijstje ook.",
     "Reserving follows this list automatically. You can turn updates off in Followed lists.": "Met je reservatie volg je dit lijstje automatisch. Mailupdates zet je uit bij Gevolgde lijstjes.",
     "Your session expired. Open the page again and retry.": "Je sessie is verlopen. Open de pagina opnieuw en probeer nog eens.",
-    "Edit :name": ":name bewerken",
     "No duplicate gifts": "Geen dubbele cadeaus",
     "Birthday wishlist": "Verjaardagslijstje",
     "Reserve": "Reserveren",
@@ -2093,5 +2088,6 @@
     "Keep my reservation": "Mijn reservatie houden",
     "Reading gift details from shop pages": "Cadeaugegevens van winkelpagina's lezen",
     "Gift links (product URLs)": "Cadeaulinks (product-URL's)",
-    "November 29, 2026": "29 november 2026"
+    "November 29, 2026": "29 november 2026",
+    "Shows you which gifts are reserved.": "Laat zien welke cadeaus gereserveerd zijn."
 }

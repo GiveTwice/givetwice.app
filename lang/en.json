@@ -431,7 +431,6 @@
     "Create your first wishlist in about a minute.": "Create your first wishlist in about a minute.",
     "Create your list before they ask. They always ask.": "Create your list before they ask. They always ask.",
     "Create your wishlist": "Create your wishlist",
-    "Created": "Created",
     "Criteria-based": "Criteria-based",
     "Cross Necklace": "Cross Necklace",
     "Cuddly Toy": "Cuddly Toy",
@@ -894,7 +893,6 @@
     "Link to exact products. Size, color, edition. Even Sinterklaas appreciates clear instructions.": "Link to exact products. Size, color, edition. Even Sinterklaas appreciates clear instructions.",
     "Link to exactly the product you want. Size, color, everything.": "Link to exactly the product you want. Size, color, everything.",
     "Link to the exact item. After years together, they know you - but the right shade of blue still helps.": "Link to the exact item. After years together, they know you - but the right shade of blue still helps.",
-    "List Info": "List Info",
     "List Type": "List Type",
     "List created successfully.": "List created successfully.",
     "List deleted successfully.": "List deleted successfully.",
@@ -1262,7 +1260,6 @@
     "Share your list early and let everyone shop at their own pace. No more December 23rd panic.": "Share your list early and let everyone shop at their own pace. No more December 23rd panic.",
     "Share your list with family so everyone can coordinate. No duplicate presents under the pakjesavond tree.": "Share your list with family so everyone can coordinate. No duplicate presents under the pakjesavond tree.",
     "Share your wishlist": "Share your wishlist",
-    "Shareable link": "Shareable link",
     "Sharing what you want isn't demanding. It's helping your family show their love in ways you'll appreciate.": "Sharing what you want isn't demanding. It's helping your family show their love in ways you'll appreciate.",
     "Shop anywhere": "Shop anywhere",
     "Show all": "Show all",
@@ -1961,7 +1958,6 @@
     "In the Netherlands, presents are opened on 5 December. Pick the date that suits your family.": "In the Netherlands, presents are opened on 5 December. Pick the date that suits your family.",
     "Spoiler mode": "Spoiler mode",
     "Show reservations? This will spoil the surprise.": "Show reservations? This will spoil the surprise.",
-    "When on, you see which gifts are reserved. Useful when you manage a list for someone else.": "When on, you see which gifts are reserved. Useful when you manage a list for someone else.",
     "Pick an occasion from the list.": "Pick an occasion from the list.",
     "Pick a valid date.": "Pick a valid date.",
     "Confirm that you want to see reservations.": "Confirm that you want to see reservations.",
@@ -2065,7 +2061,6 @@
     "Open a shared list and choose Follow. Reserving while logged in follows that list too.": "Open a shared list and choose Follow. Reserving while logged in follows that list too.",
     "Reserving follows this list automatically. You can turn updates off in Followed lists.": "Reserving follows this list automatically. You can turn updates off in Followed lists.",
     "Your session expired. Open the page again and retry.": "Your session expired. Open the page again and retry.",
-    "Edit :name": "Edit :name",
     "No duplicate gifts": "No duplicate gifts",
     "Birthday wishlist": "Birthday wishlist",
     "Reserve": "Reserve",
@@ -2093,5 +2088,6 @@
     "Keep my reservation": "Keep my reservation",
     "Reading gift details from shop pages": "Reading gift details from shop pages",
     "Gift links (product URLs)": "Gift links (product URLs)",
-    "November 29, 2026": "November 29, 2026"
+    "November 29, 2026": "November 29, 2026",
+    "Shows you which gifts are reserved.": "Shows you which gifts are reserved."
 }
