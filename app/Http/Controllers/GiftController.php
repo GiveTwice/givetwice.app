@@ -13,7 +13,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Spatie\OgImage\OgImage;
 
 class GiftController extends Controller
 {
@@ -53,7 +52,6 @@ class GiftController extends Controller
             'list_id' => ['nullable', 'integer'],
         ]);
 
-        $isFirstGift = ! Gift::withTrashed()->where('user_id', $request->user()->id)->exists();
         $input = trim($validated['input']);
 
         if ($input === '') {
@@ -107,10 +105,6 @@ class GiftController extends Controller
         });
 
         GiftAddedToList::dispatch($gift, $targetList);
-
-        if ($isFirstGift) {
-            $request->session()->put('first_gift', $gift->id);
-        }
 
         if ($url !== null) {
             return redirect()->route('gifts.fetching', ['locale' => $locale, 'gift' => $gift]);
@@ -210,33 +204,8 @@ class GiftController extends Controller
             $gift->update([...$updateData, 'edited_fields' => array_values(array_unique($edited))]);
         });
 
-        if ($request->session()->get('first_gift') === $gift->id) {
-            $request->session()->forget('first_gift');
-            $list = $gift->lists()->first();
-            if ($list) {
-                return redirect()->route('gifts.share', ['locale' => $locale, 'gift' => $gift])
-                    ->with('first_gift_share', $list->id);
-            }
-        }
-
         return $this->redirectToList($this->returnListFor($request, $gift), $locale)
             ->with('success', __('Gift updated successfully.'));
-    }
-
-    public function share(Request $request, string $locale, Gift $gift): View|RedirectResponse
-    {
-        $this->authorize('update', $gift);
-        $list = $gift->lists()->find($request->session()->get('first_gift_share'));
-        if (! $list) {
-            return redirect()->route('dashboard.locale', ['locale' => $locale]);
-        }
-
-        $gifts = $list->gifts()->with('media')->paginate(24);
-        $og = app(OgImage::class);
-        $hash = $og->hash(trim(view('public.list-og-image', compact('list', 'gifts'))->render()));
-        $og->storeInCache($hash, $list->getPublicUrl());
-
-        return view('gifts.share', ['list' => $list, 'imageUrl' => $og->url($hash)]);
     }
 
     public function destroy(Request $request, string $locale, Gift $gift): RedirectResponse

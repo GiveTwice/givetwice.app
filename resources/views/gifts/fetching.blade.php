@@ -25,7 +25,7 @@
 >
     {{-- No-JS fallback: redirect to edit after 15s --}}
     <noscript>
-        <meta http-equiv="refresh" content="15;url={{ route('gifts.edit', ['locale' => app()->getLocale(), 'gift' => $gift]) }}">
+        <meta http-equiv="refresh" content="15;url={{ route('gifts.edit', ['locale' => app()->getLocale(), 'gift' => $gift, 'context' => 'fetch_timeout']) }}">
     </noscript>
 
     <div x-data="giftFetching()">

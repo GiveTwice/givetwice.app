@@ -21,7 +21,7 @@
         ->push(['label' => __('Edit Gift')])
         ->all();
     $giftContext = session('gift_context') ?? request('context');
-    $isGiftFlow = $giftContext || session('first_gift') === $gift->id;
+    $isGiftFlow = (bool) $giftContext;
     [$pageTitle, $pageDescription] = match (true) {
         $giftContext === 'fetch_success' => [__('Found it! Does this look right?'), null],
         $giftContext === 'fetch_failed', $gift->isFetchFailed() => [

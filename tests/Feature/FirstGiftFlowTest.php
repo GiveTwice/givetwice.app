@@ -47,25 +47,19 @@ it('prefills a readable title and shop from retailer URLs', function (string $ur
     ['https://eur.shein.com/Floral-Summer-Dress-p-123456.html', 'Floral Summer Dress', 'eur.shein.com'],
 ]);
 
-it('saves just a name and shows the share step once after the first gift', function () {
+it('saves just a name and returns to the list', function () {
     $this->post('/en/gifts', ['input' => 'A nice book', 'list_id' => $this->list->id])->assertRedirect();
     $gift = $this->user->gifts()->sole();
     $this->get("/en/gifts/{$gift->id}/edit")->assertOk();
     $this->put("/en/gifts/{$gift->id}", ['title' => 'A nice book'])
-        ->assertSessionHasNoErrors()->assertRedirect("/en/gifts/{$gift->id}/share");
-    $this->get("/en/gifts/{$gift->id}/share")->assertOk()->assertViewIs('gifts.share')->assertSee('https://wa.me/?text=', false);
-    $this->put("/en/gifts/{$gift->id}", ['title' => 'Still a nice book'])->assertRedirect("/en/list/{$this->list->slug}");
-    $this->post('/en/gifts', ['input' => 'AVA gift voucher', 'list_id' => $this->list->id]);
-    $second = $this->user->gifts()->latest('id')->first();
-    $this->put("/en/gifts/{$second->id}", ['title' => 'AVA gift voucher'])->assertRedirect("/en/list/{$this->list->slug}");
-    $this->get("/en/gifts/{$second->id}/share")->assertRedirect('/en/dashboard');
+        ->assertSessionHasNoErrors()->assertRedirect("/en/list/{$this->list->slug}");
 });
 
-it('saves and shares a pending link without waiting for its fetch', function () {
+it('saves a pending link without waiting for its fetch', function () {
     $this->post('/en/gifts', ['input' => 'https://www.bol.com/nl/p/lego-plantjes/123', 'list_id' => $this->list->id]);
     $gift = $this->user->gifts()->sole();
     $this->put("/en/gifts/{$gift->id}", ['title' => 'Lego plantjes', 'owner_note' => 'For the windowsill'])
-        ->assertRedirect("/en/gifts/{$gift->id}/share");
+        ->assertRedirect("/en/list/{$this->list->slug}");
     expect($gift->fresh())->owner_note->toBe('For the windowsill')->fetch_status->toBe('pending');
 });
 
