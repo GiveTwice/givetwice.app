@@ -667,7 +667,6 @@
     "GiveTwice uses a limited number of third-party service providers (\"subprocessors\") to help us operate and improve our service. Each subprocessor only has access to the data it needs to perform its specific function.": "GiveTwice utilise un nombre limité de prestataires de services tiers (\"sous-traitants\") pour nous aider à exploiter et améliorer notre service. Chaque sous-traitant n'a accès qu'aux données nécessaires à sa fonction spécifique.",
     "Giving back": "Redonner",
     "Giving this gift?": "Tu offres ce cadeau ?",
-    "Go to Dashboard": "Aller au tableau de bord",
     "Go to My Wishlist": "Voir ma liste de souhaits",
     "Go to My Wishlists": "Voir mes listes de souhaits",
     "Go to edit view": "Aller à la vue d'édition",
@@ -930,7 +929,6 @@
     "Make spring gifting meaningful.": "Rends les cadeaux de printemps significatifs.",
     "Make spring gifting thoughtful, not stressful.": "Rends les cadeaux de printemps réfléchis, pas stressants.",
     "Make this list public": "Rendre cette liste publique",
-    "Make your own wishlist": "Crée ta propre liste",
     "Manage and log out your active sessions on other browsers and devices.": "Gère et déconnecte tes sessions actives sur d'autres navigateurs et appareils.",
     "Manage collaborators": "Gérer les proches",
     "Manage your account settings and preferences.": "Gère les paramètres et préférences de ton compte.",
@@ -1048,7 +1046,6 @@
     "One link. Put it on your wedding website, text it to family, or include it in your invitations.": "One link. Put it on your wedding website, text it to family, or include it in your invitations.",
     "One list or many": "Une liste ou plusieurs",
     "Only you (the organizer) can see this.": "Seul toi (l'organisateur) peut voir ceci.",
-    "Oops! This page got lost": "Oups ! Cette page s'est perdue",
     "Options for close family and casual guests alike.": "Options pour la famille proche et les invités occasionnels.",
     "Or continue with": "Ou continuer avec",
     "Or describe it yourself": "Ou décris-le toi-même",
@@ -1266,7 +1263,6 @@
     "Show me": "Montre-moi",
     "Show more": "Voir plus",
     "Showing": "Affichage",
-    "Sign In": "Se connecter",
     "Sign Up": "S'inscrire",
     "Sign up for a free account, then paste product URLs from any online store. We'll grab the product image, title, and price automatically.": "Inscris-toi pour un compte gratuit, puis colle des URLs de produits de n'importe quelle boutique en ligne. On récupère automatiquement l'image, le titre et le prix du produit.",
     "Sign up to create your group. It takes about a minute.": "Inscris-toi pour créer ton groupe. Ça prend environ une minute.",
@@ -1560,7 +1556,6 @@
     "We haven't seen you in a while": "Ça fait un moment qu'on ne t'a pas vu",
     "We implement appropriate technical and organizational security measures to protect your personal information, including encrypted connections (HTTPS), secure password hashing, and access controls. However, no method of transmission over the Internet is 100% secure.": "Nous mettons en œuvre des mesures de sécurité techniques et organisationnelles appropriées pour protéger tes informations personnelles, y compris des connexions chiffrées (HTTPS), un hachage sécurisé des mots de passe et des contrôles d'accès. Cependant, aucune méthode de transmission sur Internet n'est sécurisée à 100%.",
     "We kept running into the same problems with wishlists.": "On tombait toujours sur les mêmes problèmes avec les listes de souhaits.",
-    "We looked everywhere, but couldn't find what you're looking for. Maybe the link is broken, or the page has moved.": "On a cherché partout, mais on n'a pas trouvé ce que tu cherches. Le lien est peut-être cassé ou la page a été déplacée.",
     "We may update this privacy policy from time to time. We will notify you of any changes by posting the new policy on this page and updating the \"Last updated\" date.": "Nous pouvons mettre à jour cette politique de confidentialité de temps en temps. Nous t'informerons de toute modification en publiant la nouvelle politique sur cette page et en mettant à jour la date de « Dernière mise à jour ».",
     "We retain your data only for as long as necessary. Specific retention periods are:": "Nous conservons tes données uniquement aussi longtemps que nécessaire. Les durées de conservation spécifiques sont :",
     "We sent you a verification email. One click and you're in.": "On t'a envoyé un e-mail de vérification. Un clic et c'est parti.",
@@ -2099,5 +2094,7 @@
     "Emails when :name updates this list": "E-mails quand :name modifie cette liste",
     "Draw reminders by email": "Rappels du tirage par e-mail",
     "Link expired": "Lien expiré",
-    "It is too old, or it was already used.": "Il est trop ancien, ou il a déjà servi."
+    "It is too old, or it was already used.": "Il est trop ancien, ou il a déjà servi.",
+    "This page got lost": "Cette page s’est perdue",
+    "The link may be broken, or the page moved.": "Le lien est peut-être cassé, ou la page a déménagé."
 }

@@ -667,7 +667,6 @@
     "GiveTwice uses a limited number of third-party service providers (\"subprocessors\") to help us operate and improve our service. Each subprocessor only has access to the data it needs to perform its specific function.": "GiveTwice uses a limited number of third-party service providers (\"subprocessors\") to help us operate and improve our service. Each subprocessor only has access to the data it needs to perform its specific function.",
     "Giving back": "Giving back",
     "Giving this gift?": "Giving this gift?",
-    "Go to Dashboard": "Go to Dashboard",
     "Go to My Wishlist": "Go to My Wishlist",
     "Go to My Wishlists": "Go to My Wishlists",
     "Go to edit view": "Go to edit view",
@@ -930,7 +929,6 @@
     "Make spring gifting meaningful.": "Make spring gifting meaningful.",
     "Make spring gifting thoughtful, not stressful.": "Make spring gifting thoughtful, not stressful.",
     "Make this list public": "Make this list public",
-    "Make your own wishlist": "Make your own wishlist",
     "Manage and log out your active sessions on other browsers and devices.": "Manage and log out your active sessions on other browsers and devices.",
     "Manage collaborators": "Manage collaborators",
     "Manage your account settings and preferences.": "Manage your account settings and preferences.",
@@ -1048,7 +1046,6 @@
     "One link. Put it on your wedding website, text it to family, or include it in your invitations.": "One link. Put it on your wedding website, text it to family, or include it in your invitations.",
     "One list or many": "One list or many",
     "Only you (the organizer) can see this.": "Only you (the organizer) can see this.",
-    "Oops! This page got lost": "Oops! This page got lost",
     "Options for close family and casual guests alike.": "Options for close family and casual guests alike.",
     "Or continue with": "Or continue with",
     "Or describe it yourself": "Or describe it yourself",
@@ -1266,7 +1263,6 @@
     "Show me": "Show me",
     "Show more": "Show more",
     "Showing": "Showing",
-    "Sign In": "Sign In",
     "Sign Up": "Sign Up",
     "Sign up for a free account, then paste product URLs from any online store. We'll grab the product image, title, and price automatically.": "Sign up for a free account, then paste product URLs from any online store. We'll grab the product image, title, and price automatically.",
     "Sign up to create your group. It takes about a minute.": "Sign up to create your group. It takes about a minute.",
@@ -1560,7 +1556,6 @@
     "We haven't seen you in a while": "We haven't seen you in a while",
     "We implement appropriate technical and organizational security measures to protect your personal information, including encrypted connections (HTTPS), secure password hashing, and access controls. However, no method of transmission over the Internet is 100% secure.": "We implement appropriate technical and organizational security measures to protect your personal information, including encrypted connections (HTTPS), secure password hashing, and access controls. However, no method of transmission over the Internet is 100% secure.",
     "We kept running into the same problems with wishlists.": "We kept running into the same problems with wishlists.",
-    "We looked everywhere, but couldn't find what you're looking for. Maybe the link is broken, or the page has moved.": "We looked everywhere, but couldn't find what you're looking for. Maybe the link is broken, or the page has moved.",
     "We may update this privacy policy from time to time. We will notify you of any changes by posting the new policy on this page and updating the \"Last updated\" date.": "We may update this privacy policy from time to time. We will notify you of any changes by posting the new policy on this page and updating the \"Last updated\" date.",
     "We retain your data only for as long as necessary. Specific retention periods are:": "We retain your data only for as long as necessary. Specific retention periods are:",
     "We sent you a verification email. One click and you're in.": "We sent you a verification email. One click and you're in.",
@@ -2099,5 +2094,7 @@
     "Emails when :name updates this list": "Emails when :name updates this list",
     "Draw reminders by email": "Draw reminders by email",
     "Link expired": "Link expired",
-    "It is too old, or it was already used.": "It is too old, or it was already used."
+    "It is too old, or it was already used.": "It is too old, or it was already used.",
+    "This page got lost": "This page got lost",
+    "The link may be broken, or the page moved.": "The link may be broken, or the page moved."
 }

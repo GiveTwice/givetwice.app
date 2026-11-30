@@ -667,7 +667,6 @@
     "GiveTwice uses a limited number of third-party service providers (\"subprocessors\") to help us operate and improve our service. Each subprocessor only has access to the data it needs to perform its specific function.": "GiveTwice maakt gebruik van een beperkt aantal externe dienstverleners (\"subverwerkers\") om onze dienst te beheren en te verbeteren. Elke subverwerker heeft alleen toegang tot de gegevens die nodig zijn voor zijn specifieke functie.",
     "Giving back": "Iets teruggeven",
     "Giving this gift?": "Geef je dit cadeau?",
-    "Go to Dashboard": "Ga naar dashboard",
     "Go to My Wishlist": "Naar mijn verlanglijstje",
     "Go to My Wishlists": "Naar mijn verlanglijstjes",
     "Go to edit view": "Ga naar bewerkweergave",
@@ -930,7 +929,6 @@
     "Make spring gifting meaningful.": "Maak lentecadeaus speciaal.",
     "Make spring gifting thoughtful, not stressful.": "Maak lentecadeaus leuk, niet stressvol.",
     "Make this list public": "Maak deze lijst openbaar",
-    "Make your own wishlist": "Maak je eigen verlanglijstje",
     "Manage and log out your active sessions on other browsers and devices.": "Beheer en log uit van je actieve sessies op andere browsers en apparaten.",
     "Manage collaborators": "Beheer helpers",
     "Manage your account settings and preferences.": "Beheer je accountinstellingen en voorkeuren.",
@@ -1048,7 +1046,6 @@
     "One link. Put it on your wedding website, text it to family, or include it in your invitations.": "Één link. Zet hem op je trouwwebsite, stuur hem naar familie, of voeg hem toe aan je uitnodigingen.",
     "One list or many": "Eén lijst of meerdere",
     "Only you (the organizer) can see this.": "Alleen jij (de organisator) kunt dit zien.",
-    "Oops! This page got lost": "Oeps! Deze pagina is verdwaald",
     "Options for close family and casual guests alike.": "Opties voor naaste familie en gewone gasten.",
     "Or continue with": "Of ga verder met",
     "Or describe it yourself": "Of beschrijf het zelf",
@@ -1266,7 +1263,6 @@
     "Show me": "Laat maar zien",
     "Show more": "Toon meer",
     "Showing": "Toont",
-    "Sign In": "Inloggen",
     "Sign Up": "Registreren",
     "Sign up for a free account, then paste product URLs from any online store. We'll grab the product image, title, and price automatically.": "Maak een gratis account aan en plak dan product-URLs van elke webwinkel. We halen automatisch de productafbeelding, titel en prijs op.",
     "Sign up to create your group. It takes about a minute.": "Maak een account om je groep te starten. Duurt ongeveer een minuut.",
@@ -1560,7 +1556,6 @@
     "We haven't seen you in a while": "We hebben je een tijdje niet gezien",
     "We implement appropriate technical and organizational security measures to protect your personal information, including encrypted connections (HTTPS), secure password hashing, and access controls. However, no method of transmission over the Internet is 100% secure.": "We implementeren passende technische en organisatorische beveiligingsmaatregelen om je persoonlijke informatie te beschermen, waaronder versleutelde verbindingen (HTTPS), veilige wachtwoord-hashing en toegangscontroles. Geen enkele methode van overdracht via het internet is echter 100% veilig.",
     "We kept running into the same problems with wishlists.": "We bleven tegen dezelfde problemen aanlopen met verlanglijstjes.",
-    "We looked everywhere, but couldn't find what you're looking for. Maybe the link is broken, or the page has moved.": "We hebben overal gezocht, maar konden niet vinden wat je zoekt. Misschien is de link verbroken of is de pagina verplaatst.",
     "We may update this privacy policy from time to time. We will notify you of any changes by posting the new policy on this page and updating the \"Last updated\" date.": "We kunnen dit privacybeleid van tijd tot tijd bijwerken. We zullen je op de hoogte stellen van wijzigingen door het nieuwe beleid op deze pagina te plaatsen en de datum \"Laatst bijgewerkt\" bij te werken.",
     "We retain your data only for as long as necessary. Specific retention periods are:": "We bewaren je gegevens alleen zo lang als nodig. Specifieke bewaartermijnen zijn:",
     "We sent you a verification email. One click and you're in.": "We hebben je een verificatiemail gestuurd. Eén klik en je bent binnen.",
@@ -2099,5 +2094,7 @@
     "Emails when :name updates this list": "E-mails als :name deze lijst aanpast",
     "Draw reminders by email": "Herinneringen voor je lootjes",
     "Link expired": "Link verlopen",
-    "It is too old, or it was already used.": "Hij is te oud, of hij werd al gebruikt."
+    "It is too old, or it was already used.": "Hij is te oud, of hij werd al gebruikt.",
+    "This page got lost": "Deze pagina is verdwaald",
+    "The link may be broken, or the page moved.": "De link werkt misschien niet meer, of de pagina is verhuisd."
 }
