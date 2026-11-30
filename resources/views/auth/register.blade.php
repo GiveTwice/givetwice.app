@@ -14,10 +14,7 @@
             <div class="shrink-0 w-12 h-12 bg-sunny-100 text-sunny-600 rounded-xl text-2xl flex items-center justify-center transform rotate-3">
                 &#127873;
             </div>
-            <div>
-                <h1 class="text-2xl font-bold text-gray-900">{{ __('Make a wishlist. Do some good.') }}</h1>
-                <p class="text-gray-500 text-sm mt-0.5">{{ __('Free. No ads.') }}</p>
-            </div>
+            <h1 class="text-2xl font-bold text-gray-900">{{ __('Make a wishlist. Do some good.') }}</h1>
         </div>
 
         @if ($errors->any())
