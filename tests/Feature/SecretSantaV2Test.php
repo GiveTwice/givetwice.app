@@ -158,6 +158,19 @@ describe('Secret Santa v2', function () {
         expect($participant->fresh()->defaultWishlist()->name)->toBe('My new wishes');
     });
 
+    it('previews two gifts on the reveal but counts the whole wishlist', function () {
+        app(PerformDrawAction::class)->execute($this->exchange);
+        $participant = $this->participants[0];
+        $list = GiftList::factory()->create();
+        $list->gifts()->attach(Gift::factory()->count(3)->create());
+        $participant->update(['wishlist_id' => $list->id]);
+
+        $this->post($participant->fresh()->assignedBy->revealUrl())
+            ->assertOk()
+            ->assertViewHas('giftCount', 3)
+            ->assertViewHas('gifts', fn ($gifts) => $gifts->count() === 2);
+    });
+
     it('skips email-less participants for invites, reveal reminders and wishlist nudges', function () {
         $participant = $this->participants[0];
         $participant->update(['email' => 'participant@example.com']);

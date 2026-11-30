@@ -2105,5 +2105,7 @@
     ":count group|:count groups": ":count groupe|:count groupes",
     ":count not drawn yet": ":count sans tirage",
     ":count person|:count people": ":count personne|:count personnes",
-    "Not drawn yet": "Pas encore tiré"
+    "Not drawn yet": "Pas encore tiré",
+    "See :count wish|See all :count wishes": "Voir :count souhait|Voir les :count souhaits",
+    "Add your own wishlist": "Ajoute ta propre liste"
 }

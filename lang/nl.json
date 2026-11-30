@@ -2105,5 +2105,7 @@
     ":count group|:count groups": ":count groep|:count groepen",
     ":count not drawn yet": ":count nog niet getrokken",
     ":count person|:count people": ":count persoon|:count personen",
-    "Not drawn yet": "Nog niet getrokken"
+    "Not drawn yet": "Nog niet getrokken",
+    "See :count wish|See all :count wishes": "Bekijk :count wens|Bekijk alle :count wensen",
+    "Add your own wishlist": "Maak je eigen lijstje"
 }
