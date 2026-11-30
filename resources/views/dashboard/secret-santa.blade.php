@@ -16,16 +16,15 @@
     :sidebar-items="$shell['sidebarItems']"
     :stats="$shell['sidebarStats']"
 >
-    <x-app-content
-        :title="__('Secret Santa')"
-        :description="__('Secret Santa groups, draws, and reveals')"
-    >
-        <x-slot:actions>
-            <a href="{{ route('exchanges.landing', ['locale' => $currentLocale, 'exchangeType' => $exchangeSlug]) }}" class="btn-primary whitespace-nowrap">
-                <x-icons.plus class="w-4 h-4" />
-                {{ __('New group') }}
-            </a>
-        </x-slot:actions>
+    <x-app-content :title="__('Secret Santa')">
+        @if($exchanges->isNotEmpty())
+            <x-slot:actions>
+                <a href="{{ route('exchanges.landing', ['locale' => $currentLocale, 'exchangeType' => $exchangeSlug]) }}" class="btn-primary whitespace-nowrap">
+                    <x-icons.plus class="w-4 h-4" />
+                    {{ __('New group') }}
+                </a>
+            </x-slot:actions>
+        @endif
 
         @if($exchanges->isEmpty())
             <div class="py-16 text-center">
@@ -33,7 +32,6 @@
                     <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-cream-100">
                         <span class="text-4xl">&#127922;</span>
                     </div>
-                    <x-section-heading class="mb-2">{{ __('Secret Santa') }}</x-section-heading>
                     <p class="mb-6 text-gray-500">{{ __('Draw names. Buy gifts. Keep everyone guessing who got whom.') }}</p>
                     <a href="{{ route('exchanges.landing', ['locale' => $currentLocale, 'exchangeType' => $exchangeSlug]) }}" class="btn-primary">
                         {{ __('Start a group') }}
