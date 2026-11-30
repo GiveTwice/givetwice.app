@@ -95,7 +95,7 @@ describe('Shared Lists Feature', function () {
             $this->actingAs($creator)
                 ->get('/en/lists/'.$list->slug.'/invite')
                 ->assertStatus(200)
-                ->assertSee(__('Invite collaborators'));
+                ->assertSee(__('Manage together'));
         });
 
         it('sends invitation to new email', function () {
