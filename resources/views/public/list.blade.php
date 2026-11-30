@@ -14,6 +14,7 @@
     $sections = [$gifts];
 @endphp
 <div x-data="publicList({ slug: @js($list->slug), showReservations: @js($showReservations) })">
+@if(session('notice'))<p role="status" class="mb-4 rounded-xl bg-teal-50 p-3 text-sm text-teal-800">{{ session('notice') }}</p>@endif
 <div class="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm">
     <header class="flex flex-col gap-4 border-b border-gray-100 px-4 pt-5 pb-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:px-6">
         <div class="min-w-0">
