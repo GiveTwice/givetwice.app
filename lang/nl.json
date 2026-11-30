@@ -190,7 +190,6 @@
     "Brand Assets": "Merk & Logo's",
     "Brand assets": "Merk & logo's",
     "Brand assets & logos": "Merk, logo's & assets",
-    "Brief description of the gift": "Korte beschrijving van het cadeau",
     "Browse": "Bladeren",
     "Browser sessions": "Browsersessies",
     "Brunch gift cards, massage vouchers, concert tickets. Time matters too.": "Brunch cadeaubonnen, massage vouchers, concertkaarten. Tijd telt ook.",
@@ -570,7 +569,6 @@
     "Fetching": "Ophalen",
     "Fetching Details": "Details ophalen",
     "Fetching details...": "Even de details pakken...",
-    "Fill in the details for your gift.": "Jouw cadeau, jouw woorden. Vul de details hieronder in.",
     "Fill in the gaps": "Fill in the gaps",
     "Finally get what you want": "Krijg eindelijk wat je wilt",
     "Find": "Zoeken",
@@ -2046,7 +2044,6 @@
     "On for all lists": "Aan voor alle lijstjes",
     "Email me": "Mail me",
     "Photo": "Foto",
-    "Change photo": "Andere foto",
     "Order saved.": "Volgorde bewaard.",
     "Couldn't save the order. Refresh and try again.": "Volgorde niet bewaard. Herlaad de pagina en probeer opnieuw.",
     "Drag to change the order": "Sleep om de volgorde te wijzigen",
@@ -2057,7 +2054,6 @@
     "Reservations": "Reservaties",
     "Gifts you reserved": "Cadeaus die jij reserveerde",
     "Saving...": "Opslaan...",
-    "Description (optional)": "Beschrijving (optioneel)",
     "Undo this reservation?": "Deze reservatie ongedaan maken?",
     "For": "Voor",
     "Wishlist": "Verlanglijstje",
@@ -2074,5 +2070,8 @@
     "Remove :name": ":name verwijderen",
     "Cancel the invite for :email": "Uitnodiging voor :email intrekken",
     "Paste a link or describe it": "Plak een link of beschrijf het",
-    "Paste a link and we'll grab the photo and price.": "Plak een link, dan zoeken wij de foto en prijs."
+    "Paste a link and we'll grab the photo and price.": "Plak een link, dan zoeken wij de foto en prijs.",
+    "Add the details": "Vul de details in",
+    "Tap to add a photo": "Tik om een foto toe te voegen",
+    "Tap to change it": "Tik om te wijzigen"
 }

@@ -190,7 +190,6 @@
     "Brand Assets": "Brand Assets",
     "Brand assets": "Brand assets",
     "Brand assets & logos": "Brand assets & logos",
-    "Brief description of the gift": "Brief description of the gift",
     "Browse": "Browse",
     "Browser sessions": "Browser sessions",
     "Brunch gift cards, massage vouchers, concert tickets. Time matters too.": "Brunch gift cards, massage vouchers, concert tickets. Time matters too.",
@@ -570,7 +569,6 @@
     "Fetching": "Fetching",
     "Fetching Details": "Fetching Details",
     "Fetching details...": "Grabbing the details...",
-    "Fill in the details for your gift.": "Your gift, your words. Add the details below.",
     "Fill in the gaps": "Fill in the gaps",
     "Finally get what you want": "Finally get what you want",
     "Find": "Find",
@@ -2046,7 +2044,6 @@
     "On for all lists": "On for all lists",
     "Email me": "Email me",
     "Photo": "Photo",
-    "Change photo": "Change photo",
     "Order saved.": "Order saved.",
     "Couldn't save the order. Refresh and try again.": "Couldn't save the order. Refresh and try again.",
     "Drag to change the order": "Drag to change the order",
@@ -2057,7 +2054,6 @@
     "Reservations": "Reservations",
     "Gifts you reserved": "Gifts you reserved",
     "Saving...": "Saving...",
-    "Description (optional)": "Description (optional)",
     "Undo this reservation?": "Undo this reservation?",
     "For": "For",
     "Wishlist": "Wishlist",
@@ -2074,5 +2070,8 @@
     "Remove :name": "Remove :name",
     "Cancel the invite for :email": "Cancel the invite for :email",
     "Paste a link or describe it": "Paste a link or describe it",
-    "Paste a link and we'll grab the photo and price.": "Paste a link and we'll grab the photo and price."
+    "Paste a link and we'll grab the photo and price.": "Paste a link and we'll grab the photo and price.",
+    "Add the details": "Add the details",
+    "Tap to add a photo": "Tap to add a photo",
+    "Tap to change it": "Tap to change it"
 }

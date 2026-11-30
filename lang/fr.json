@@ -190,7 +190,6 @@
     "Brand Assets": "Ressources de Marque",
     "Brand assets": "Ressources de marque",
     "Brand assets & logos": "Ressources de marque & logos",
-    "Brief description of the gift": "Brève description du cadeau",
     "Browse": "Parcourir",
     "Browser sessions": "Sessions de navigateur",
     "Brunch gift cards, massage vouchers, concert tickets. Time matters too.": "Cartes cadeaux brunch, bons massage, billets de concert. Le temps compte aussi.",
@@ -570,7 +569,6 @@
     "Fetching": "Récupération",
     "Fetching Details": "Récupération des détails",
     "Fetching details...": "On s'en occupe...",
-    "Fill in the details for your gift.": "Ton cadeau, tes mots. Ajoute les détails ci-dessous.",
     "Fill in the gaps": "Fill in the gaps",
     "Finally get what you want": "Obtiens enfin ce que tu veux",
     "Find": "Rechercher",
@@ -2046,7 +2044,6 @@
     "On for all lists": "Activé pour toutes les listes",
     "Email me": "Préviens-moi par e-mail",
     "Photo": "Photo",
-    "Change photo": "Changer de photo",
     "Order saved.": "Ordre enregistré.",
     "Couldn't save the order. Refresh and try again.": "Impossible d'enregistrer l'ordre. Recharge la page et réessaie.",
     "Drag to change the order": "Fais glisser pour changer l'ordre",
@@ -2057,7 +2054,6 @@
     "Reservations": "Réservations",
     "Gifts you reserved": "Les cadeaux que tu as réservés",
     "Saving...": "Enregistrement...",
-    "Description (optional)": "Description (facultatif)",
     "Undo this reservation?": "Annuler cette réservation ?",
     "For": "Pour",
     "Wishlist": "Liste de souhaits",
@@ -2074,5 +2070,8 @@
     "Remove :name": "Retirer :name",
     "Cancel the invite for :email": "Annuler l'invitation pour :email",
     "Paste a link or describe it": "Colle un lien ou décris-le",
-    "Paste a link and we'll grab the photo and price.": "Colle un lien, on s'occupe de la photo et du prix."
+    "Paste a link and we'll grab the photo and price.": "Colle un lien, on s'occupe de la photo et du prix.",
+    "Add the details": "Ajoute les détails",
+    "Tap to add a photo": "Touche pour ajouter une photo",
+    "Tap to change it": "Touche pour la changer"
 }
