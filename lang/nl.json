@@ -1990,7 +1990,7 @@
     "View in shop": "Bekijk in winkel",
     "Buy it wherever you like.": "Koop het waar je wil.",
     "Note from :name": "Notitie van :name",
-    "Undo reservation": "Reservatie ongedaan maken",
+    "Undo reservation": "Reservatie annuleren",
     ":list by :name": ":list van :name",
     "Nobody else can reserve it now.": "Niemand anders kan het nu nog reserveren.",
     "You buy it yourself in the shop.": "Je koopt het zelf in de winkel.",
@@ -2099,5 +2099,8 @@
     "See all": "Bekijk ze",
     "Already reserved": "Al gereserveerd",
     "Someone else is buying this one.": "Iemand anders koopt dit al.",
-    "Gift removed": "Cadeau verwijderd"
+    "Gift removed": "Cadeau verwijderd",
+    "The price changed": "De prijs is veranderd",
+    "This gift changed": "Dit cadeau is veranderd",
+    "I bought the old one": "Ik kocht de oude al"
 }
