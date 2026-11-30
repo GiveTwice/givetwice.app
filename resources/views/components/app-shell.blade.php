@@ -1,9 +1,6 @@
 @props([
-    'title' => __('Inside GiveTwice'),
-    'description' => null,
     'sidebarItems' => [],
     'actions' => [],
-    'stats' => [],
 ])
 
 @php
@@ -15,31 +12,10 @@
         'teal' => ['tile' => 'bg-teal-100 text-teal-700', 'tileActive' => 'bg-teal-700 text-white', 'row' => 'hover:border-teal-100 hover:bg-teal-50', 'rowActive' => 'border-teal-200 bg-teal-50'],
         'gray' => ['tile' => 'bg-gray-100 text-gray-600', 'tileActive' => 'bg-[#374151] text-white', 'row' => 'hover:border-gray-200 hover:bg-gray-50', 'rowActive' => 'border-gray-200 bg-gray-50'],
     ];
-    // The three counts take the brand colours in order, like the list cards on the dashboard.
-    $statTiles = ['bg-coral-50 text-coral-700', 'bg-sunny-100 text-sunny-800', 'bg-teal-50 text-teal-700'];
 @endphp
 
 <div class="grid gap-5 app-shell-layout-cozy">
     <aside class="hidden lg:block self-start rounded-2xl border border-stone-200/80 bg-white shadow-sm lg:sticky lg:top-5">
-        <div class="rounded-t-2xl border-b border-cream-200 bg-cream-50 px-4 py-3.5">
-            <p class="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-coral-600">{{ __('App') }}</p>
-            <h2 class="mt-0.5 text-[1.0625rem] font-semibold text-gray-900">{{ $title }}</h2>
-            @if($description)
-                <p class="mt-2 text-sm leading-6 text-gray-600">{{ $description }}</p>
-            @endif
-        </div>
-
-        @if($stats !== [])
-            <div class="grid grid-cols-3 gap-2 border-b border-cream-200 px-4 py-3">
-                @foreach($stats as $stat)
-                    <div class="rounded-[10px] px-2 py-2 {{ $statTiles[$loop->index % 3] }}">
-                        <p class="text-base font-bold">{{ $stat['value'] }}</p>
-                        <p class="truncate text-[0.6875rem] text-gray-600">{{ $stat['label'] }}</p>
-                    </div>
-                @endforeach
-            </div>
-        @endif
-
         <nav class="p-2.5">
             <div class="space-y-0.5">
                 @foreach($sidebarItems as $item)

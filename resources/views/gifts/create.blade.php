@@ -15,11 +15,7 @@
         ->all();
 @endphp
 
-<x-app-shell
-    :title="__('Lists')"
-    :sidebar-items="$shell['sidebarItems']"
-    :stats="$shell['sidebarStats']"
->
+<x-app-shell :sidebar-items="$shell['sidebarItems']">
 <x-app-content
     :title="__('Add Gift')"
     :description="__('Paste a link or describe what you\'d like.')"

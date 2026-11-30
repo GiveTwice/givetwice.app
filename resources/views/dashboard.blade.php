@@ -10,11 +10,7 @@
     $currentLocale = $shell['currentLocale'];
 @endphp
 
-<x-app-shell
-    :title="__('Your GiveTwice HQ')"
-    :sidebar-items="$shell['sidebarItems']"
-    :stats="$shell['sidebarStats']"
->
+<x-app-shell :sidebar-items="$shell['sidebarItems']">
     <x-app-content>
         <x-slot:titleSlot>
             <h1 class="text-[1.375rem] sm:text-2xl font-bold tracking-tight text-gray-900">

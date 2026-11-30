@@ -9,11 +9,7 @@
     $shell = \App\Helpers\AppShellHelper::settings(auth()->user());
 @endphp
 
-<x-app-shell
-    :title="__('Your account')"
-    :sidebar-items="$shell['sidebarItems']"
-    :stats="$shell['sidebarStats']"
->
+<x-app-shell :sidebar-items="$shell['sidebarItems']">
     <x-app-content
         :title="__('Settings')"
         :description="__('Manage your account settings and preferences.')"

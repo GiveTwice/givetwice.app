@@ -10,11 +10,7 @@
     $dashboardUrl = $shell['dashboardUrl'];
 @endphp
 
-<x-app-shell
-    :title="__('Lists')"
-    :sidebar-items="$shell['sidebarItems']"
-    :stats="$shell['sidebarStats']"
->
+<x-app-shell :sidebar-items="$shell['sidebarItems']">
     <x-app-content
         :title="__('Invite collaborators')"
         :description="__('Invite someone to help manage this list. Two heads, better gifts.')"

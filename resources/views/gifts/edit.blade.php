@@ -34,11 +34,7 @@
     };
 @endphp
 
-<x-app-shell
-    :title="__('Lists')"
-    :sidebar-items="$shell['sidebarItems']"
-    :stats="$shell['sidebarStats']"
->
+<x-app-shell :sidebar-items="$shell['sidebarItems']">
 <div class="space-y-8">
 <x-app-content
     :title="$pageTitle"

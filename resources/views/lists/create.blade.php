@@ -10,11 +10,7 @@
     $dashboardUrl = $shell['dashboardUrl'];
 @endphp
 
-<x-app-shell
-    :title="__('Lists')"
-    :sidebar-items="$shell['sidebarItems']"
-    :stats="$shell['sidebarStats']"
->
+<x-app-shell :sidebar-items="$shell['sidebarItems']">
     <x-app-content
         :title="__('Create List')"
         :description="__('A wishlist for every occasion. Or no occasion at all.')"

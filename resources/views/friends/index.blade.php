@@ -12,11 +12,7 @@
     $currentLocale = $shell['currentLocale'];
 @endphp
 
-<x-app-shell
-    :title="__('Followed lists')"
-    :sidebar-items="$shell['sidebarItems']"
-    :stats="$shell['sidebarStats']"
->
+<x-app-shell :sidebar-items="$shell['sidebarItems']">
     <x-app-content
         :title="__('Followed lists')"
         :description="__('Save individual lists here. Following is one-way. Reserving while logged in follows that list automatically.')"

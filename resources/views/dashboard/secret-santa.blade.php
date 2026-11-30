@@ -11,11 +11,7 @@
     $exchangeSlug = $shell['exchangeSlug'];
 @endphp
 
-<x-app-shell
-    :title="__('Secret Santa')"
-    :sidebar-items="$shell['sidebarItems']"
-    :stats="$shell['sidebarStats']"
->
+<x-app-shell :sidebar-items="$shell['sidebarItems']">
     <x-app-content
         :title="__('Secret Santa')"
         :description="__('Secret Santa groups, draws, and reveals')"
