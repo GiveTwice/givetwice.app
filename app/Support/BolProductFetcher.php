@@ -1,0 +1,203 @@
+<?php
+
+namespace App\Support;
+
+use GiveTwice\ProductInfoFetcher\DataTransferObjects\ProductInfo;
+use GiveTwice\ProductInfoFetcher\DataTransferObjects\TransportAttempt;
+use GiveTwice\ProductInfoFetcher\Enum\FetchOutcome;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+
+/**
+ * Fetches product details for a bol.com link through bol's Marketing Catalog API.
+ *
+ * bol.com blocks every request to its website from a data centre, including our proxy and Firecrawl.
+ * Its affiliate API answers from anywhere, with the same title, price and photo as the product page.
+ */
+class BolProductFetcher
+{
+    public function isConfigured(): bool
+    {
+        if (blank(config('services.bol.client_id'))) {
+            return false;
+        }
+
+        return filled(config('services.bol.client_secret'));
+    }
+
+    /**
+     * Returns null when the URL is not a bol.com product page, so the caller fetches it the normal way.
+     */
+    public function fetch(string $url): ?ProductInfo
+    {
+        $page = $this->productPage($url);
+
+        if ($page === null) {
+            return null;
+        }
+
+        $started = microtime(true);
+
+        try {
+            $toEan = $this->catalog($page['language'])->get("products/{$page['bolProductId']}/to-ean");
+
+            if (! $toEan->successful()) {
+                return $this->failure($started, $toEan);
+            }
+
+            $response = $this->catalog($page['language'])->get('products/'.$toEan->json('ean'), [
+                'country-code' => $page['country'],
+                'include-image' => 'true',
+                'include-offer' => 'true',
+                'include-rating' => 'true',
+            ]);
+        } catch (ConnectionException) {
+            return new ProductInfo(outcome: FetchOutcome::Error, attempts: [$this->attempt($started, null, null, 'connection_failed')]);
+        }
+
+        if (! $response->successful()) {
+            return $this->failure($started, $response);
+        }
+
+        $imageUrl = $response->json('image.url');
+        $finalUrl = $response->json('url') ?? $url;
+
+        $product = new ProductInfo(
+            name: $this->text($response->json('title')),
+            description: $this->text($response->json('description')),
+            url: $url,
+            priceInCents: $this->priceInCents($response->json('offer.price')),
+            priceCurrency: 'EUR',
+            imageUrl: is_string($imageUrl) ? $imageUrl : null,
+            allImageUrls: is_string($imageUrl) ? [$imageUrl] : [],
+            gtin: $toEan->json('ean'),
+            rating: is_numeric($response->json('rating')) ? (float) $response->json('rating') : null,
+            finalUrl: $finalUrl,
+            httpStatus: $response->status(),
+            attempts: [$this->attempt($started, $response->status(), $finalUrl)],
+        );
+
+        // A product without an offer is out of stock, so it has no price. It then fails like any other incomplete product.
+        $product->outcome = $product->hasProductData() ? FetchOutcome::Success : FetchOutcome::Incomplete;
+
+        return $product;
+    }
+
+    /**
+     * Reads the bol product id, the country and the language from a link like
+     * https://www.bol.com/be/nl/p/some-product/9300000116221247/.
+     *
+     * @return array{bolProductId: string, country: string, language: string}|null
+     */
+    private function productPage(string $url): ?array
+    {
+        $host = strtolower(parse_url($url, PHP_URL_HOST) ?? '');
+
+        if (! in_array($host, ['bol.com', 'www.bol.com'], true)) {
+            return null;
+        }
+
+        $path = parse_url($url, PHP_URL_PATH) ?? '';
+
+        if (preg_match('#/p/[^/]+/(\d+)#', $path, $matches) !== 1) {
+            return null;
+        }
+
+        $segments = explode('/', trim($path, '/'));
+        $country = $segments[0] === 'be' ? 'BE' : 'NL';
+
+        // The API only knows French for Belgium.
+        $language = $country === 'BE' && ($segments[1] ?? '') === 'fr' ? 'fr-BE' : 'nl-'.$country;
+
+        return ['bolProductId' => $matches[1], 'country' => $country, 'language' => $language];
+    }
+
+    private function catalog(string $language): PendingRequest
+    {
+        return Http::baseUrl('https://api.bol.com/marketing/catalog/v1/')
+            ->withToken($this->accessToken())
+            ->withHeaders(['Accept-Language' => $language])
+            ->acceptJson()
+            ->connectTimeout(5)
+            ->timeout(10);
+    }
+
+    /**
+     * A token is valid for about five minutes. bol asks clients to reuse it until then,
+     * and may block an IP address that asks for a new one on every request.
+     */
+    private function accessToken(): string
+    {
+        $token = Cache::get('bol-api-token');
+
+        if (is_string($token)) {
+            return $token;
+        }
+
+        $response = Http::withBasicAuth(config('services.bol.client_id'), config('services.bol.client_secret'))
+            ->acceptJson()
+            ->timeout(10)
+            ->post('https://login.bol.com/token?grant_type=client_credentials')
+            ->throw();
+
+        $token = (string) $response->json('access_token');
+
+        // We stop using the token 30 seconds early, so it cannot expire halfway through a fetch.
+        Cache::put('bol-api-token', $token, max(1, (int) $response->json('expires_in', 299) - 30));
+
+        return $token;
+    }
+
+    /**
+     * A 404 means bol has no such product. Anything else might pass, so the job tries again.
+     */
+    private function failure(float $started, Response $response): ProductInfo
+    {
+        if ($response->status() === 401) {
+            Cache::forget('bol-api-token');
+        }
+
+        return new ProductInfo(
+            httpStatus: $response->status(),
+            outcome: $response->status() === 404 ? FetchOutcome::Removed : FetchOutcome::Error,
+            attempts: [$this->attempt($started, $response->status(), null, 'http_'.$response->status())],
+        );
+    }
+
+    private function priceInCents(mixed $price): ?int
+    {
+        if (! is_numeric($price)) {
+            return null;
+        }
+
+        if ($price <= 0) {
+            return null;
+        }
+
+        return (int) round($price * 100);
+    }
+
+    /**
+     * bol sends descriptions as HTML. A gift description is plain text.
+     */
+    private function text(mixed $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $withBreaks = preg_replace('#<br\s*/?>|</p>|</li>#i', "\n", $value) ?? $value;
+        $text = html_entity_decode(strip_tags($withBreaks), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = trim(preg_replace("/\n{3,}/", "\n\n", preg_replace('/[ \t]+/', ' ', $text) ?? $text) ?? $text);
+
+        return $text === '' ? null : $text;
+    }
+
+    private function attempt(float $started, ?int $statusCode, ?string $finalUrl, ?string $error = null): TransportAttempt
+    {
+        return new TransportAttempt('bol-api', $statusCode, $finalUrl, round((microtime(true) - $started) * 1000), error: $error);
+    }
+}

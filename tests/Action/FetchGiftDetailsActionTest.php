@@ -59,6 +59,26 @@ function firecrawlProduct(array $json, int $statusCode = 200, ?string $ogImage =
     ]];
 }
 
+function bolApi(array $product = [], array $responses = []): void
+{
+    Http::fake([
+        'login.bol.com/token*' => Http::response(['access_token' => 'bol-token', 'token_type' => 'Bearer', 'expires_in' => 299]),
+        'api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::response(['ean' => '9789002279998']),
+        'api.bol.com/marketing/catalog/v1/products/*' => Http::response([
+            'ean' => '9789002279998',
+            'bolProductId' => 9300000116221247,
+            'title' => 'De Buurtpolitie 19 - Hotel Edelweiss',
+            'description' => '<p>Het team van de buurtpolitie &amp; een hotel.</p><p>Spannend!</p>',
+            'url' => 'https://www.bol.com/be/nl/p/de-buurtpolitie-19-hotel-edelweiss/9300000116221247/',
+            'image' => ['mimeType' => 'image/jpeg', 'width' => 550, 'height' => 550, 'url' => 'https://media.s-bol.com/abc/550x550.jpg'],
+            'rating' => 4.6,
+            'offer' => ['price' => 7.99, 'deliveryDescription' => 'Op voorraad'],
+            ...$product,
+        ]),
+        ...$responses,
+    ]);
+}
+
 function mockImageAction(bool $fromUrlSuccess = false): ProcessGiftImageAction
 {
     $imageAction = Mockery::mock(ProcessGiftImageAction::class);
@@ -588,6 +608,141 @@ describe('FetchGiftDetailsAction', function () {
                 ->setFetcher(mockFetcher(new ProductInfo(outcome: FetchOutcome::Error)))
                 ->handle(mockImageAction()))
                 ->toThrow(RuntimeException::class, 'Product fetch: error');
+        });
+    });
+
+    describe('bol.com API', function () {
+        beforeEach(function () {
+            config(['services.bol.client_id' => 'bol-id', 'services.bol.client_secret' => 'bol-secret']);
+        });
+
+        it('fills a bol.com gift from the API without fetching the shop', function () {
+            $gift = Gift::factory()->pending()->for(User::factory())->create([
+                'url' => 'https://www.bol.com/be/nl/p/de-buurtpolitie-19-hotel-edelweiss/9300000116221247/',
+            ]);
+            bolApi();
+            $fetcher = Mockery::mock(ProductInfoFetcher::class);
+            $fetcher->shouldNotReceive('fetchResult');
+            $images = Mockery::mock(ProcessGiftImageAction::class);
+            $images->shouldReceive('fromUrl')->with(Mockery::any(), 'https://media.s-bol.com/abc/550x550.jpg')->once()->andReturn(true);
+            $images->shouldReceive('dispatchCompletedEvent')->once();
+            Log::spy();
+
+            (new FetchGiftDetailsAction($gift))->setFetcher($fetcher)->handle($images);
+
+            expect($gift->fresh())
+                ->fetch_status->toBe('completed')
+                ->title->toBe('De Buurtpolitie 19 - Hotel Edelweiss')
+                ->description->toBe("Het team van de buurtpolitie & een hotel.\nSpannend!")
+                ->price_in_cents->toBe(799)
+                ->currency->toBe('EUR')
+                ->rating->toEqual(4.6)
+                ->original_image_url->toBe('https://media.s-bol.com/abc/550x550.jpg');
+            Http::assertSent(fn ($request): bool => str_contains($request->url(), 'products/9300000116221247/to-ean')
+                && $request->hasHeader('Authorization', 'Bearer bol-token'));
+            Http::assertSent(fn ($request): bool => str_contains($request->url(), 'products/9789002279998?')
+                && $request['country-code'] === 'BE'
+                && $request->hasHeader('Accept-Language', 'nl-BE'));
+            Log::shouldHaveReceived('info')->with('Gift fetch attempt', Mockery::on(
+                fn (array $data): bool => array_column($data['attempts'], 'transport') === ['bol-api']
+            ))->once();
+        });
+
+        it('asks for the country and language of the link', function (string $path, string $country, string $language) {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => "https://www.bol.com{$path}"]);
+            bolApi();
+
+            (new FetchGiftDetailsAction($gift))->handle(mockImageAction());
+
+            Http::assertSent(fn ($request): bool => str_contains($request->url(), 'products/9789002279998?')
+                && $request['country-code'] === $country
+                && $request->hasHeader('Accept-Language', $language));
+        })->with([
+            'Belgium in Dutch' => ['/be/nl/p/product/9300000116221247/', 'BE', 'nl-BE'],
+            'Belgium in French' => ['/be/fr/p/produit/9300000116221247/', 'BE', 'fr-BE'],
+            'the Netherlands' => ['/nl/nl/p/product/9300000116221247/', 'NL', 'nl-NL'],
+        ]);
+
+        it('reuses one access token for several gifts', function () {
+            bolApi();
+
+            foreach (range(1, 2) as $i) {
+                $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => "https://www.bol.com/be/nl/p/product-{$i}/930000011622124{$i}/"]);
+                (new FetchGiftDetailsAction($gift))->handle(mockImageAction());
+            }
+
+            Http::assertSentCount(5);
+        });
+
+        it('fetches the link the normal way when it is not a bol.com product page', function (string $url) {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => $url]);
+            Http::fake();
+
+            (new FetchGiftDetailsAction($gift))
+                ->setFetcher(mockFetcher(new ProductInfo(name: 'Product', outcome: FetchOutcome::Success)))
+                ->handle(mockImageAction());
+
+            Http::assertNothingSent();
+            expect($gift->fresh())->fetch_status->toBe('completed');
+        })->with([
+            'another shop' => 'https://shop.example/p/product/9300000116221247/',
+            'a bol.com search page' => 'https://www.bol.com/be/nl/s/?searchtext=lego',
+        ]);
+
+        it('fetches bol.com links the normal way without API credentials', function () {
+            config(['services.bol.client_secret' => null]);
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/']);
+            Http::fake();
+
+            (new FetchGiftDetailsAction($gift))
+                ->setFetcher(mockFetcher(new ProductInfo(outcome: FetchOutcome::Blocked, httpStatus: 403)))
+                ->handle(mockImageAction());
+
+            Http::assertNothingSent();
+            expect($gift->fresh())->fetch_status->toBe('failed');
+        });
+
+        it('fails without retrying when bol has no such product or it has no price', function (array $product, array $responses, string $outcome) {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/', 'title' => 'My wish']);
+            bolApi($product, $responses);
+            $fetcher = Mockery::mock(ProductInfoFetcher::class);
+            $fetcher->shouldNotReceive('fetchResult');
+
+            (new FetchGiftDetailsAction($gift))->setFetcher($fetcher)->handle(mockImageAction());
+
+            expect($gift->fresh())->fetch_status->toBe('failed')->title->toBe('My wish')
+                ->and($gift->fresh()->fetch_error['outcome'])->toBe($outcome);
+        })->with([
+            'unknown product' => fn () => [[], ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::response(['status' => 404], 404)], 'removed'],
+            'out of stock' => fn () => [['offer' => null], [], 'incomplete'],
+        ]);
+
+        it('retries when the bol API fails', function (mixed $response) {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/']);
+            bolApi(responses: ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => $response]);
+
+            expect(fn () => (new FetchGiftDetailsAction($gift))->handle(mockImageAction()))
+                ->toThrow(RuntimeException::class, 'Product fetch: error');
+        })->with([
+            'server error' => fn () => Http::response(null, 503),
+            'rate limited' => fn () => Http::response(null, 429),
+            'connection failure' => fn () => Http::failedConnection(),
+        ]);
+
+        it('asks for a new access token after bol rejects the old one', function () {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/']);
+            Http::fakeSequence('login.bol.com/token*')
+                ->push(['access_token' => 'expired-token', 'expires_in' => 299])
+                ->push(['access_token' => 'fresh-token', 'expires_in' => 299]);
+            bolApi(responses: ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::sequence()
+                ->push(null, 401)
+                ->push(['ean' => '9789002279998'])]);
+
+            expect(fn () => (new FetchGiftDetailsAction($gift))->handle(mockImageAction()))->toThrow(RuntimeException::class);
+            (new FetchGiftDetailsAction($gift))->handle(mockImageAction());
+
+            expect($gift->fresh()->fetch_status)->toBe('completed');
+            Http::assertSent(fn ($request): bool => str_contains($request->url(), 'to-ean') && $request->hasHeader('Authorization', 'Bearer fresh-token'));
         });
     });
 
