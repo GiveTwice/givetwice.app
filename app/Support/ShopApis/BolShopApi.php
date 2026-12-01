@@ -21,6 +21,8 @@ use InvalidArgumentException;
  */
 class BolShopApi implements ShopApi
 {
+    private const TOKEN_CACHE_KEY = 'bol-api-token';
+
     /**
      * Only product pages have a bol product id. A search page or a category page goes through the normal fetch.
      */
@@ -171,7 +173,7 @@ class BolShopApi implements ShopApi
      */
     private function accessToken(): string
     {
-        $token = Cache::get('bol-api-token');
+        $token = Cache::get(self::TOKEN_CACHE_KEY);
 
         if (is_string($token)) {
             return $token;
@@ -186,7 +188,7 @@ class BolShopApi implements ShopApi
         $token = (string) $response->json('access_token');
 
         // We stop using the token 30 seconds early, so it cannot expire halfway through a fetch.
-        Cache::put('bol-api-token', $token, max(1, (int) $response->json('expires_in', 299) - 30));
+        Cache::put(self::TOKEN_CACHE_KEY, $token, max(1, (int) $response->json('expires_in', 299) - 30));
 
         return $token;
     }
@@ -197,7 +199,7 @@ class BolShopApi implements ShopApi
     private function failure(float $started, Response $response): ProductInfo
     {
         if ($response->status() === 401) {
-            Cache::forget('bol-api-token');
+            Cache::forget(self::TOKEN_CACHE_KEY);
         }
 
         return new ProductInfo(
