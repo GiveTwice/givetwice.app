@@ -456,7 +456,9 @@ class FetchGiftDetailsAction implements ShouldQueue
     protected function createDirectFetcher(): ProductInfoFetcher
     {
         return (new ProductInfoFetcher($this->gift->url))
-            ->setClient(new Client(['handler' => tap(HandlerStack::create())->push(new PublicHostsOnly)]))
+            // An empty proxy stops Guzzle from taking HTTP_PROXY from the environment. Through a proxy,
+            // the address that PublicHostsOnly checked would not be the one the request reaches.
+            ->setClient(new Client(['handler' => tap(HandlerStack::create())->push(new PublicHostsOnly), 'proxy' => '']))
             ->setUserAgent(config('services.gift_fetcher.user_agent'))
             ->setTimeout(15)
             ->setConnectTimeout(10)
