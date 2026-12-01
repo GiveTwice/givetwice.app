@@ -714,8 +714,8 @@ describe('FetchGiftDetailsAction', function () {
             'a bol.com search page' => 'https://www.bol.com/be/nl/s/?searchtext=lego',
         ]);
 
-        it('fetches bol.com links the normal way without API credentials', function () {
-            config(['services.bol.client_secret' => null]);
+        it('fetches bol.com links the normal way without API credentials', function (string $missing) {
+            config(["services.bol.{$missing}" => null]);
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/']);
             Http::fake();
 
@@ -725,7 +725,7 @@ describe('FetchGiftDetailsAction', function () {
 
             Http::assertNothingSent();
             expect($gift->fresh())->fetch_status->toBe('failed');
-        });
+        })->with(['client_id', 'client_secret']);
 
         it('fails without retrying when bol has no such product or it has no price', function (string $outcome, array $product = [], array $responses = []) {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/', 'title' => 'My wish']);
