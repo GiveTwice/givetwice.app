@@ -23,9 +23,6 @@ class BolShopApi implements ShopApi
 {
     private const TOKEN_CACHE_KEY = 'bol-api-token';
 
-    /**
-     * Only product pages have a bol product id. A search page or a category page goes through the normal fetch.
-     */
     public function supports(string $url): bool
     {
         if (blank(config('services.bol.client_id'))) {
@@ -103,8 +100,9 @@ class BolShopApi implements ShopApi
     }
 
     /**
-     * The product answer only holds a photo of 550 pixels. The media answer also has 1200 pixels,
-     * which is sharper on the gift page. Without it, the 550 pixel photo is still good enough.
+     * Returns the largest version of bol's main photo.
+     * The product answer only has a photo of 550 pixels. The media answer also has one of 1200 pixels, which looks sharper on the gift page.
+     * When the media call fails, this returns null and the 550 pixel photo is used.
      */
     private function largestPhotoUrl(PendingRequest $catalog, string $ean): ?string
     {
@@ -123,6 +121,7 @@ class BolShopApi implements ShopApi
     /**
      * Reads the bol product id, the country and the language from a link like
      * https://www.bol.com/be/nl/p/some-product/9300000116221247/.
+     * Returns null for any other link. A search page or a category page has no product id, so it goes through the normal fetch.
      *
      * @return array{bolProductId: string, country: string, language: string}|null
      */
@@ -163,8 +162,8 @@ class BolShopApi implements ShopApi
     }
 
     /**
-     * bol asks clients to reuse a token until it expires,
-     * and may block an IP address that asks for a new one on every request.
+     * Returns the cached bol access token, or asks bol for a new one.
+     * bol asks clients to reuse a token until it expires. It may block an IP address that asks for a new token on every request.
      * We stop using a token 30 seconds early, so it cannot expire halfway through a fetch.
      */
     private function accessToken(): string
@@ -184,7 +183,8 @@ class BolShopApi implements ShopApi
     }
 
     /**
-     * A 404 means bol has no such product. Anything else might pass, so the job tries again.
+     * Turns a failed bol answer into a fetch result.
+     * A 404 means bol has no such product. Any other status might pass on a later try, so the job tries again.
      */
     private function failure(float $started, Response $response): ProductInfo
     {
@@ -213,7 +213,7 @@ class BolShopApi implements ShopApi
     }
 
     /**
-     * bol sends descriptions as HTML. A gift description is plain text.
+     * Turns bol's HTML description into plain text, because a gift description is plain text.
      */
     private function plainText(mixed $value): ?string
     {
