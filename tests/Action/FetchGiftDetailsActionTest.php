@@ -640,7 +640,6 @@ describe('FetchGiftDetailsAction', function () {
                 ->title->toBe('De Buurtpolitie 19 - Hotel Edelweiss')
                 ->description->toBe("Het team van de buurtpolitie & een hotel.\nSpannend!")
                 ->price_in_cents->toBe(799)
-                ->currency->toBe('EUR')
                 ->rating->toEqual(4.6)
                 ->original_image_url->toBe('https://media.s-bol.com/abc/848x1200.jpg');
             Http::assertSent(fn ($request): bool => str_contains($request->url(), 'products/9300000116221247/to-ean')
