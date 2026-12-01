@@ -59,7 +59,7 @@ class FetchGiftDetailsAction implements ShouldQueue
         $this->gift->update(['fetch_status' => 'fetching']);
 
         try {
-            $product = $this->fetchFromShopApi() ?? $this->fetchFromShopPage();
+            $product = $this->fetchFromShopApi() ?? $this->withoutOtherPageDetails($this->fetchFromShopPage());
 
             if ($this->keepsDetails($product)) {
                 $this->applyProduct($product, $imageAction);
@@ -156,19 +156,40 @@ class FetchGiftDetailsAction implements ShouldQueue
     {
         $direct = $this->fetchDirectly();
 
-        if ($direct !== null && ! in_array($direct->outcome, [FetchOutcome::Blocked, FetchOutcome::Error], true)) {
-            $product = $direct;
-        } else {
-            $product = $this->fetchWithFallbacks();
-            $product->attempts = [...$direct->attempts ?? [], ...$product->attempts];
+        if ($direct === null) {
+            return $this->fetchWithFallbacks();
         }
 
-        if ($product->outcome === FetchOutcome::Incomplete && $this->landedElsewhere($product)) {
-            // The name and photo belong to another page. The result stays Incomplete, so Firecrawl still tries the link.
-            $product = new ProductInfo(outcome: FetchOutcome::Incomplete, finalUrl: $product->finalUrl, httpStatus: $product->httpStatus, attempts: $product->attempts);
+        if (! in_array($direct->outcome, [FetchOutcome::Blocked, FetchOutcome::Error], true)) {
+            return $direct;
         }
+
+        $product = $this->fetchWithFallbacks();
+        $product->attempts = [...$direct->attempts, ...$product->attempts];
 
         return $product;
+    }
+
+    /**
+     * Drops the details of a page the shop redirected to, because they belong to another page than the link.
+     * Shops send a removed product to their home page or a category.
+     * The result stays Incomplete, so Firecrawl still tries the link itself.
+     */
+    private function withoutOtherPageDetails(ProductInfo $product): ProductInfo
+    {
+        if ($product->outcome !== FetchOutcome::Incomplete) {
+            return $product;
+        }
+
+        if ($product->finalUrl === null) {
+            return $product;
+        }
+
+        if (Uri::of($product->finalUrl)->path() === Uri::of($this->gift->url)->path()) {
+            return $product;
+        }
+
+        return new ProductInfo(outcome: FetchOutcome::Incomplete, finalUrl: $product->finalUrl, httpStatus: $product->httpStatus, attempts: $product->attempts);
     }
 
     /**
@@ -260,18 +281,6 @@ class FetchGiftDetailsAction implements ShouldQueue
         }
 
         return $product->hasProductData();
-    }
-
-    /**
-     * Says whether the shop sent the link to another page, which shops do when a product is gone.
-     */
-    private function landedElsewhere(ProductInfo $product): bool
-    {
-        if ($product->finalUrl === null) {
-            return false;
-        }
-
-        return Uri::of($product->finalUrl)->path() !== Uri::of($this->gift->url)->path();
     }
 
     private function shouldTryAmazonBrowser(ProductInfo $product): bool
