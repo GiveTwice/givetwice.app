@@ -43,13 +43,15 @@ class BolShopApi implements ShopApi
         $started = microtime(true);
 
         try {
-            $toEan = $this->catalog($page['language'])->get("products/{$page['bolProductId']}/to-ean");
+            $catalog = $this->catalog($page['language']);
+            $toEan = $catalog->get("products/{$page['bolProductId']}/to-ean");
 
             if (! $toEan->successful()) {
                 return $this->failure($started, $toEan);
             }
 
-            $response = $this->catalog($page['language'])->get('products/'.$toEan->json('ean'), [
+            $ean = $toEan->json('ean');
+            $response = $catalog->get("products/{$ean}", [
                 'country-code' => $page['country'],
                 'include-image' => 'true',
                 'include-offer' => 'true',
@@ -64,7 +66,7 @@ class BolShopApi implements ShopApi
         }
 
         $imageUrl = $response->json('image.url');
-        $imageUrls = collect([$this->largestPhoto($page['language'], $toEan->json('ean')), $imageUrl])
+        $imageUrls = collect([$this->largestPhoto($catalog, $ean), $imageUrl])
             ->filter(fn (mixed $url): bool => is_string($url))
             ->unique()
             ->values()
@@ -79,7 +81,7 @@ class BolShopApi implements ShopApi
             priceCurrency: 'EUR',
             imageUrl: is_string($imageUrl) ? $imageUrl : null,
             allImageUrls: $imageUrls,
-            gtin: $toEan->json('ean'),
+            gtin: $ean,
             rating: is_numeric($response->json('rating')) ? (float) $response->json('rating') : null,
             finalUrl: $finalUrl,
             httpStatus: $response->status(),
@@ -96,10 +98,10 @@ class BolShopApi implements ShopApi
      * The product answer only holds a photo of 550 pixels. The media answer also has 1200 pixels,
      * which is sharper on the gift page. Without it, the 550 pixel photo is still good enough.
      */
-    private function largestPhoto(string $language, string $ean): ?string
+    private function largestPhoto(PendingRequest $catalog, string $ean): ?string
     {
         try {
-            $response = $this->catalog($language)->get("products/{$ean}/media");
+            $response = $catalog->get("products/{$ean}/media");
         } catch (ConnectionException) {
             return null;
         }
