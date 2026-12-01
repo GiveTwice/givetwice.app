@@ -65,6 +65,9 @@ function bolApi(array $product = [], array $responses = []): void
         'login.bol.com/token*' => Http::response(['access_token' => 'bol-token', 'token_type' => 'Bearer', 'expires_in' => 299]),
         'api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::response(['ean' => '9789002279998']),
         'api.bol.com/marketing/catalog/v1/products/*/media' => Http::response(['ean' => '9789002279998', 'images' => [
+            ['order' => 2, 'renditions' => [
+                ['width' => 1200, 'height' => 1200, 'url' => 'https://media.s-bol.com/def/1200x1200.jpg'],
+            ]],
             ['order' => 1, 'renditions' => [
                 ['width' => 550, 'height' => 778, 'url' => 'https://media.s-bol.com/abc/550x778.jpg'],
                 ['width' => 848, 'height' => 1200, 'url' => 'https://media.s-bol.com/abc/848x1200.jpg'],
