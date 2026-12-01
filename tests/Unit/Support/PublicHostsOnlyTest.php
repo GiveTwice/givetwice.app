@@ -27,6 +27,8 @@ it('refuses a link to a private or reserved address', function (string $url) {
     'carrier-grade NAT' => 'http://100.64.1.1/',
     'IPv6 loopback' => 'http://[::1]/',
     'unknown host' => 'http://nonexistent.invalid/',
+    'percent-encoded host' => 'http://%31%32%37.0.0.1/',
+    'international host' => 'http://bücher.example/',
 ]);
 
 it('refuses a redirect from a public page into a private address', function () {
