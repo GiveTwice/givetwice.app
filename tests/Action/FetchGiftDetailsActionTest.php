@@ -580,18 +580,26 @@ describe('FetchGiftDetailsAction', function () {
             'unrecognized challenge title' => fn () => new ProductInfo(name: 'Just a moment', outcome: FetchOutcome::Success),
         ]);
 
-        it('does not start Firecrawl when our own fetch settles the gift or will retry', function (ProductInfo $product) {
+        it('does not start Firecrawl when our own fetch settles the gift', function (ProductInfo $product) {
             $gift = Gift::factory()->pending()->for(User::factory())->create();
 
-            rescue(fn () => (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher($product))->handle(mockImageAction()), report: false);
+            (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher($product))->handle(mockImageAction());
 
             Queue::assertNotPushed(FetchGiftDetailsAction::class, fn (FetchGiftDetailsAction $job): bool => $job->viaFirecrawl);
         })->with([
             'success' => fn () => new ProductInfo(name: 'Product', outcome: FetchOutcome::Success),
             'removed' => fn () => new ProductInfo(outcome: FetchOutcome::Removed, httpStatus: 404),
             'consent with product data' => fn () => new ProductInfo(name: 'Product', priceInCents: 100, imageUrl: 'https://img.example/a.jpg', outcome: FetchOutcome::Consent),
-            'error' => fn () => new ProductInfo(outcome: FetchOutcome::Error),
         ]);
+
+        it('does not start Firecrawl while the job will retry an error', function () {
+            $gift = Gift::factory()->pending()->for(User::factory())->create();
+
+            expect(fn () => (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher(new ProductInfo(outcome: FetchOutcome::Error)))->handle(mockImageAction()))
+                ->toThrow(RuntimeException::class);
+
+            Queue::assertNotPushed(FetchGiftDetailsAction::class, fn (FetchGiftDetailsAction $job): bool => $job->viaFirecrawl);
+        });
 
         it('does not start Firecrawl without an API key', function () {
             config(['services.firecrawl.key' => null]);
