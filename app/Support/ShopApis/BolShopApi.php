@@ -93,7 +93,7 @@ class BolShopApi implements ShopApi
             attempts: [$this->attempt($started, $response->status(), $finalUrl)],
         );
 
-        // A product without an offer is out of stock, so it has no price. It then fails like any other incomplete product.
+        // A product without an offer is out of stock, so it has no price. The gift still gets its name and photo.
         $product->outcome = $product->hasProductData() ? FetchOutcome::Success : FetchOutcome::Incomplete;
 
         return $product;

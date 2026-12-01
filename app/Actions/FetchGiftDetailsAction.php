@@ -4,24 +4,26 @@ namespace App\Actions;
 
 use App\Models\Gift;
 use App\Support\FirecrawlProductFetcher;
+use App\Support\PublicHostsOnly;
 use App\Support\ShopApis\ShopApis;
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\ProductInfo;
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\TransportAttempt;
 use GiveTwice\ProductInfoFetcher\Enum\FetchOutcome;
 use GiveTwice\ProductInfoFetcher\ProductInfoFetcher;
+use GuzzleHttp\Client;
+use GuzzleHttp\HandlerStack;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\Queue;
-use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Support\Uri;
 use RuntimeException;
 use Spatie\SlackAlerts\Facades\SlackAlert;
 use Throwable;
 
 #[Queue('fetch')]
-#[Tries(4)]
 #[Backoff([5, 30, 60])]
 class FetchGiftDetailsAction implements ShouldQueue
 {
@@ -29,9 +31,24 @@ class FetchGiftDetailsAction implements ShouldQueue
 
     private ?ProductInfoFetcher $fetcher = null;
 
-    public function __construct(
-        public readonly Gift $gift
-    ) {}
+    /**
+     * Says whether this run only tries Firecrawl. A job queued before this flag existed has no
+     * value for it in its payload, and unserializing skips the constructor, so it defaults here.
+     */
+    public bool $viaFirecrawl = false;
+
+    public function __construct(public readonly Gift $gift, bool $viaFirecrawl = false)
+    {
+        $this->viaFirecrawl = $viaFirecrawl;
+    }
+
+    /**
+     * Gives the Firecrawl run a single try, because every Firecrawl call is paid.
+     */
+    public function tries(): int
+    {
+        return $this->viaFirecrawl ? 1 : 4;
+    }
 
     public function setFetcher(ProductInfoFetcher $fetcher): self
     {
@@ -42,18 +59,23 @@ class FetchGiftDetailsAction implements ShouldQueue
 
     public function handle(ProcessGiftImageAction $imageAction): void
     {
+        if ($this->viaFirecrawl) {
+            $this->fillFromFirecrawl($imageAction);
+
+            return;
+        }
+
         $started = microtime(true);
         $status = 'failed';
         $product = null;
         $this->gift->update(['fetch_status' => 'fetching']);
 
         try {
-            $product = $this->fetchFromShopApi() ?? $this->fetchFromShopPage();
+            $product = $this->fetchFromShopApi() ?? $this->withoutOtherPageDetails($this->fetchFromShopPage());
 
-            if ($product->outcome === FetchOutcome::Success
-                || ($product->outcome === FetchOutcome::Consent && $product->hasProductData())) {
+            if ($this->keepsDetails($product)) {
                 $this->applyProduct($product, $imageAction);
-                $status = $product->outcome === FetchOutcome::Success ? 'completed' : 'failed';
+                $status = $this->completesGift($product) ? 'completed' : 'failed';
             } else {
                 $error = $this->outcomeError($product);
                 if ($product->outcome === FetchOutcome::Error) {
@@ -69,23 +91,85 @@ class FetchGiftDetailsAction implements ShouldQueue
 
             throw $e;
         } finally {
-            Log::info('Gift fetch attempt', [
-                'gift_id' => $this->gift->id,
-                'host' => $this->gift->siteName(),
-                'status' => $status,
-                'outcome' => $product?->outcome->value ?? FetchOutcome::Error->value,
-                'final_url' => $this->redactUrl($product?->finalUrl),
-                'http_status' => $product?->httpStatus,
-                'attempts' => array_map(fn (TransportAttempt $attempt): array => [
-                    ...$attempt->toArray(),
-                    'finalUrl' => $this->redactUrl($attempt->finalUrl),
-                ], $product->attempts ?? []),
-                'duration_ms' => (int) round((microtime(true) - $started) * 1000),
-                'attempt' => $this->attempts(),
-            ]);
+            $this->logAttempt($product, $status, $started);
         }
 
         $imageAction->dispatchCompletedEvent($this->gift);
+
+        if ($this->needsFirecrawl($product)) {
+            $this->startFirecrawl();
+        }
+    }
+
+    /**
+     * Tries Firecrawl after our own fetch got no full product.
+     *
+     * Firecrawl often takes 30 seconds or more. So it runs in its own job, after the gift already shows what our own fetch found.
+     * It only changes the gift when it finds a full product, and never the fields the user edited.
+     */
+    private function fillFromFirecrawl(ProcessGiftImageAction $imageAction): void
+    {
+        $started = microtime(true);
+        $product = app(FirecrawlProductFetcher::class)->fetch($this->gift->url, $this->gift->user->preferredLocale());
+
+        if ($product->outcome !== FetchOutcome::Success) {
+            $this->logAttempt($product, 'unchanged', $started);
+
+            return;
+        }
+
+        $this->applyProduct($product, $imageAction);
+        $this->logAttempt($product, 'completed', $started);
+        $imageAction->dispatchCompletedEvent($this->gift);
+    }
+
+    /**
+     * Says whether Firecrawl should try the link after our own fetch.
+     * Error outcomes are left out. The job retries those itself, and failed() starts Firecrawl after the last try.
+     */
+    private function needsFirecrawl(ProductInfo $product): bool
+    {
+        if ($product->outcome === FetchOutcome::Consent) {
+            return ! $product->hasProductData();
+        }
+
+        return in_array($product->outcome, [FetchOutcome::Blocked, FetchOutcome::Incomplete], true);
+    }
+
+    /**
+     * Starts the Firecrawl run in the background.
+     * A link that a shop API answers is left alone. The API already gave the shop's own answer,
+     * and Firecrawl would only pay to scrape the same shop.
+     */
+    private function startFirecrawl(): void
+    {
+        if (blank(config('services.firecrawl.key'))) {
+            return;
+        }
+
+        if (app(ShopApis::class)->for($this->gift->url) !== null) {
+            return;
+        }
+
+        self::dispatch($this->gift, viaFirecrawl: true);
+    }
+
+    private function logAttempt(?ProductInfo $product, string $status, float $started): void
+    {
+        Log::info('Gift fetch attempt', [
+            'gift_id' => $this->gift->id,
+            'host' => $this->gift->siteName(),
+            'status' => $status,
+            'outcome' => $product?->outcome->value ?? FetchOutcome::Error->value,
+            'final_url' => $this->redactUrl($product?->finalUrl),
+            'http_status' => $product?->httpStatus,
+            'attempts' => array_map(fn (TransportAttempt $attempt): array => [
+                ...$attempt->toArray(),
+                'finalUrl' => $this->redactUrl($attempt->finalUrl),
+            ], $product->attempts ?? []),
+            'duration_ms' => (int) round((microtime(true) - $started) * 1000),
+            'attempt' => $this->attempts(),
+        ]);
     }
 
     /**
@@ -98,6 +182,83 @@ class FetchGiftDetailsAction implements ShouldQueue
 
     private function fetchFromShopPage(): ProductInfo
     {
+        $direct = $this->fetchDirectly();
+
+        if ($direct === null) {
+            return $this->fetchWithFallbacks();
+        }
+
+        if (! in_array($direct->outcome, [FetchOutcome::Blocked, FetchOutcome::Error], true)) {
+            return $direct;
+        }
+
+        $product = $this->fetchWithFallbacks();
+        $product->attempts = [...$direct->attempts, ...$product->attempts];
+
+        return $product;
+    }
+
+    /**
+     * Drops the details of a page the shop redirected to, because they belong to another page than the link.
+     * Shops send a removed product to their home page or a category.
+     * The result stays Incomplete, so Firecrawl still tries the link itself.
+     */
+    private function withoutOtherPageDetails(ProductInfo $product): ProductInfo
+    {
+        if ($product->outcome !== FetchOutcome::Incomplete) {
+            return $product;
+        }
+
+        if ($product->finalUrl === null) {
+            return $product;
+        }
+
+        if ($this->pageOf($product->finalUrl) === $this->pageOf($this->gift->url)) {
+            return $product;
+        }
+
+        return new ProductInfo(outcome: FetchOutcome::Incomplete, finalUrl: $product->finalUrl, httpStatus: $product->httpStatus, attempts: $product->attempts);
+    }
+
+    /**
+     * Returns what identifies the page a link points at: its path and its query.
+     * Some shops address a product by its query, on the root or on a shared path like /index.php.
+     */
+    private function pageOf(string $url): string
+    {
+        return Uri::of($url)->path().'?'.parse_url($url, PHP_URL_QUERY);
+    }
+
+    /**
+     * Asks the shop once without our proxy and without a browser, before the slower fetch through the proxy.
+     * Some shops show our proxy a captcha but serve our own server. Returns null when there is no proxy to compare with.
+     * It also returns null when a test set its own fetcher with setFetcher(), so the test never reaches the real shop.
+     */
+    private function fetchDirectly(): ?ProductInfo
+    {
+        if ($this->fetcher !== null) {
+            return null;
+        }
+
+        if (blank(config('services.gift_fetcher.proxy'))) {
+            return null;
+        }
+
+        $product = $this->markChallengePages($this->createDirectFetcher()->fetchResult());
+        $product->attempts = array_map(fn (TransportAttempt $attempt): TransportAttempt => new TransportAttempt(
+            transport: 'direct',
+            statusCode: $attempt->statusCode,
+            finalUrl: $attempt->finalUrl,
+            durationMs: $attempt->durationMs,
+            timedOut: $attempt->timedOut,
+            error: $attempt->error,
+        ), $product->attempts);
+
+        return $product;
+    }
+
+    private function fetchWithFallbacks(): ProductInfo
+    {
         $fetcher = $this->getFetcher();
         $product = $fetcher->fetchResult();
         if ($this->shouldTryAmazonBrowser($product)) {
@@ -106,12 +267,68 @@ class FetchGiftDetailsAction implements ShouldQueue
             $product->attempts = [...$httpAttempts, ...$product->attempts];
         }
 
-        if ($product->outcome === FetchOutcome::Success
-            && preg_match('/just a moment|shop online fashion/i', $product->name ?? '')) {
-            $product->outcome = FetchOutcome::Incomplete;
+        return $this->markChallengePages($product);
+    }
+
+    /**
+     * Marks challenge pages that the package does not recognize as blocked.
+     * Cloudflare titles its challenge page "Just a moment".
+     * SHEIN shows bots its storefront, titled "... Shop Online Fashion | SHEIN", instead of the product.
+     */
+    private function markChallengePages(ProductInfo $product): ProductInfo
+    {
+        if (Str::contains($product->name ?? '', ['just a moment', 'shop online fashion'], ignoreCase: true)) {
+            $product->outcome = FetchOutcome::Blocked;
         }
 
-        return $this->withFirecrawlFallback($product);
+        return $product;
+    }
+
+    /**
+     * Says whether the result completes the gift.
+     * Gift cards, sold-out products and pages that hide their price have no price.
+     * Their name and photo are still worth keeping.
+     * Such a page needs a photo or a description, and a name other than the shop's own.
+     * A storefront or a bare error page has neither.
+     */
+    private function completesGift(ProductInfo $product): bool
+    {
+        if ($product->outcome === FetchOutcome::Success) {
+            return true;
+        }
+
+        if ($product->outcome !== FetchOutcome::Incomplete) {
+            return false;
+        }
+
+        if (blank($product->imageUrl ?: $product->description)) {
+            return false;
+        }
+
+        if (blank($product->name)) {
+            return false;
+        }
+
+        $shop = Str::of((string) parse_url($this->gift->url, PHP_URL_HOST))->beforeLast('.')->afterLast('.')->lower();
+
+        return ! $shop->exactly(Str::lower(trim($product->name)));
+    }
+
+    /**
+     * Says whether the gift takes the result's details, also when they do not complete it.
+     * A consent wall can still hold the full product. Its details are kept, but the gift stays failed.
+     */
+    private function keepsDetails(ProductInfo $product): bool
+    {
+        if ($this->completesGift($product)) {
+            return true;
+        }
+
+        if ($product->outcome !== FetchOutcome::Consent) {
+            return false;
+        }
+
+        return $product->hasProductData();
     }
 
     private function shouldTryAmazonBrowser(ProductInfo $product): bool
@@ -128,44 +345,6 @@ class FetchGiftDetailsAction implements ShouldQueue
             ], true);
     }
 
-    /**
-     * Tries Firecrawl when our own fetch got no product.
-     *
-     * When Firecrawl gets no product either, we keep our own result.
-     * The gift then fails or retries exactly as it would without Firecrawl.
-     * Firecrawl only runs on a job's first attempt, so one job never pays for more than one scrape.
-     */
-    private function withFirecrawlFallback(ProductInfo $product): ProductInfo
-    {
-        if ($this->attempts() > 1) {
-            return $product;
-        }
-
-        if (! $this->needsFallback($product)) {
-            return $product;
-        }
-
-        if (blank(config('services.firecrawl.key'))) {
-            return $product;
-        }
-
-        $fallback = app(FirecrawlProductFetcher::class)->fetch($this->gift->url, $this->gift->user->preferredLocale());
-
-        $result = $fallback->outcome === FetchOutcome::Success ? $fallback : $product;
-        $result->attempts = [...$product->attempts, ...$fallback->attempts];
-
-        return $result;
-    }
-
-    private function needsFallback(ProductInfo $product): bool
-    {
-        if ($product->outcome === FetchOutcome::Consent) {
-            return ! $product->hasProductData();
-        }
-
-        return in_array($product->outcome, [FetchOutcome::Blocked, FetchOutcome::Incomplete, FetchOutcome::Error], true);
-    }
-
     private function applyProduct(ProductInfo $product, ProcessGiftImageAction $imageAction): void
     {
         $this->gift->getConnection()->transaction(function () use ($product): void {
@@ -175,8 +354,8 @@ class FetchGiftDetailsAction implements ShouldQueue
                 'description' => $product->description ? Str::limit($product->description, 1497, '...') : $this->gift->description,
                 'price_in_cents' => $product->priceInCents,
                 'currency' => $product->priceCurrency ?: $this->gift->currency,
-                'fetch_status' => $product->outcome === FetchOutcome::Success ? 'completed' : 'failed',
-                'fetch_error' => $product->outcome === FetchOutcome::Success ? null : $this->outcomeError($product),
+                'fetch_status' => $this->completesGift($product) ? 'completed' : 'failed',
+                'fetch_error' => $this->completesGift($product) ? null : $this->outcomeError($product),
                 'fetch_attempts' => $this->attempts(),
                 'fetched_at' => now(),
                 'rating' => $product->rating,
@@ -218,6 +397,11 @@ class FetchGiftDetailsAction implements ShouldQueue
 
     public function failed(?Throwable $exception): void
     {
+        // The gift already shows our own result. A failed Firecrawl run leaves it as it is.
+        if ($this->viaFirecrawl) {
+            return;
+        }
+
         $fallback = [
             'summary' => $exception
                 ? get_class($exception)
@@ -236,6 +420,8 @@ class FetchGiftDetailsAction implements ShouldQueue
         SlackAlert::message("⚠️ Gift fetch failed for <{$this->gift->url}|{$this->gift->title}> (<{$adminUrl}|#{$this->gift->id}>, owner: {$this->gift->user->email})");
 
         app(ProcessGiftImageAction::class)->dispatchCompletedEvent($this->gift);
+
+        $this->startFirecrawl();
     }
 
     private function tryAddImageFromUrls(ProcessGiftImageAction $imageAction, array $imageUrls): void
@@ -266,7 +452,24 @@ class FetchGiftDetailsAction implements ShouldQueue
 
     protected function createFetcher(): ProductInfoFetcher
     {
-        $fetcher = (new ProductInfoFetcher($this->gift->url))
+        $fetcher = $this->createDirectFetcher()->enableHeadlessFallback();
+        $proxy = config('services.gift_fetcher.proxy');
+
+        // The proxy resolves the shop itself, so it gets a plain client. A shop that only resolves from
+        // Belgium, or only over IPv6, then still gets through.
+        if ($proxy) {
+            $fetcher->setClient(new Client)->viaProxy($proxy);
+        }
+
+        return $fetcher;
+    }
+
+    protected function createDirectFetcher(): ProductInfoFetcher
+    {
+        return (new ProductInfoFetcher($this->gift->url))
+            // An empty proxy stops Guzzle from taking HTTP_PROXY from the environment. Through a proxy,
+            // the address that PublicHostsOnly checked would not be the one the request reaches.
+            ->setClient(new Client(['handler' => tap(HandlerStack::create())->push(new PublicHostsOnly), 'proxy' => '']))
             ->setUserAgent(config('services.gift_fetcher.user_agent'))
             ->setTimeout(15)
             ->setConnectTimeout(10)
@@ -282,16 +485,7 @@ class FetchGiftDetailsAction implements ShouldQueue
                 'Sec-Fetch-Site' => 'none',
                 'Sec-Fetch-User' => '?1',
                 'Upgrade-Insecure-Requests' => '1',
-            ])
-            ->enableHeadlessFallback();
-
-        $proxy = config('services.gift_fetcher.proxy');
-
-        if ($proxy) {
-            $fetcher->viaProxy($proxy);
-        }
-
-        return $fetcher;
+            ]);
     }
 
     private function markAsFailed(array $error): void
