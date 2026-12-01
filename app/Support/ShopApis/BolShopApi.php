@@ -144,12 +144,15 @@ class BolShopApi implements ShopApi
         }
 
         $segments = explode('/', trim($path, '/'));
-        $country = $segments[0] === 'be' ? 'BE' : 'NL';
 
         // The API only knows French for Belgium.
-        $language = $country === 'BE' && ($segments[1] ?? '') === 'fr' ? 'fr-BE' : 'nl-'.$country;
+        if ($segments[0] !== 'be') {
+            return ['bolProductId' => $matches[1], 'country' => 'NL', 'language' => 'nl-NL'];
+        }
 
-        return ['bolProductId' => $matches[1], 'country' => $country, 'language' => $language];
+        $language = $segments[1] === 'fr' ? 'fr-BE' : 'nl-BE';
+
+        return ['bolProductId' => $matches[1], 'country' => 'BE', 'language' => $language];
     }
 
     private function catalog(string $language): PendingRequest
