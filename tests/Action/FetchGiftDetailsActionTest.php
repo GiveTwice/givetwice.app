@@ -86,7 +86,7 @@ function fakeBolApi(array $product = [], array $responses = []): void
     ]);
 }
 
-function actionWithFetchers(Gift $gift, Response $direct, ?Response $proxied): FetchGiftDetailsAction
+function actionWithFetchers(Gift $gift, Response $direct, ?Response $proxied = null): FetchGiftDetailsAction
 {
     return new class($gift, $direct, $proxied) extends FetchGiftDetailsAction
     {
@@ -102,9 +102,7 @@ function actionWithFetchers(Gift $gift, Response $direct, ?Response $proxied): F
 
         protected function createFetcher(): ProductInfoFetcher
         {
-            expect($this->proxied)->not->toBeNull();
-
-            return (new ProductInfoFetcher($this->gift->url))->setClient(new Client(['handler' => HandlerStack::create(new MockHandler([$this->proxied]))]));
+            return (new ProductInfoFetcher($this->gift->url))->setClient(new Client(['handler' => HandlerStack::create(new MockHandler(array_filter([$this->proxied])))]));
         }
     };
 }
@@ -865,10 +863,14 @@ describe('FetchGiftDetailsAction', function () {
         it('uses the direct answer when the shop serves our server', function () {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://shop.example/sjaal']);
             $page = '<title>Sjaal</title><script type="application/ld+json">{"@type":"Product","name":"Colsjaal","image":"https://shop.example/sjaal.jpg","offers":{"price":"26.20","priceCurrency":"EUR"}}</script>';
+            Log::spy();
 
-            actionWithFetchers($gift, new Response(200, [], $page), null)->handle(mockImageAction());
+            actionWithFetchers($gift, new Response(200, [], $page))->handle(mockImageAction());
 
             expect($gift->fresh())->fetch_status->toBe('completed')->title->toBe('Colsjaal')->price_in_cents->toBe(2620);
+            Log::shouldHaveReceived('info')->with('Gift fetch attempt', Mockery::on(
+                fn (array $data): bool => array_column($data['attempts'], 'transport') === ['direct']
+            ))->once();
         });
 
         it('goes through the proxy when the shop blocks our server', function () {
