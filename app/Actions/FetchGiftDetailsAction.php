@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\Gift;
 use App\Support\FirecrawlProductFetcher;
+use App\Support\ShopApis\ShopApis;
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\ProductInfo;
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\TransportAttempt;
 use GiveTwice\ProductInfoFetcher\Enum\FetchOutcome;
@@ -47,20 +48,7 @@ class FetchGiftDetailsAction implements ShouldQueue
         $this->gift->update(['fetch_status' => 'fetching']);
 
         try {
-            $fetcher = $this->getFetcher();
-            $product = $fetcher->fetchResult();
-            if ($this->shouldTryAmazonBrowser($product)) {
-                $httpAttempts = $product->attempts;
-                $product = $fetcher->preferHeadless()->fetchResult();
-                $product->attempts = [...$httpAttempts, ...$product->attempts];
-            }
-
-            if ($product->outcome === FetchOutcome::Success
-                && preg_match('/just a moment|shop online fashion/i', $product->name ?? '')) {
-                $product->outcome = FetchOutcome::Incomplete;
-            }
-
-            $product = $this->withFirecrawlFallback($product);
+            $product = $this->fetchFromShopApi() ?? $this->fetchFromShopPage();
 
             if ($product->outcome === FetchOutcome::Success
                 || ($product->outcome === FetchOutcome::Consent && $product->hasProductData())) {
@@ -98,6 +86,32 @@ class FetchGiftDetailsAction implements ShouldQueue
         }
 
         $imageAction->dispatchCompletedEvent($this->gift);
+    }
+
+    /**
+     * Returns null when no shop API can answer for this link.
+     */
+    private function fetchFromShopApi(): ?ProductInfo
+    {
+        return app(ShopApis::class)->for($this->gift->url)?->fetch($this->gift->url);
+    }
+
+    private function fetchFromShopPage(): ProductInfo
+    {
+        $fetcher = $this->getFetcher();
+        $product = $fetcher->fetchResult();
+        if ($this->shouldTryAmazonBrowser($product)) {
+            $httpAttempts = $product->attempts;
+            $product = $fetcher->preferHeadless()->fetchResult();
+            $product->attempts = [...$httpAttempts, ...$product->attempts];
+        }
+
+        if ($product->outcome === FetchOutcome::Success
+            && preg_match('/just a moment|shop online fashion/i', $product->name ?? '')) {
+            $product->outcome = FetchOutcome::Incomplete;
+        }
+
+        return $this->withFirecrawlFallback($product);
     }
 
     private function shouldTryAmazonBrowser(ProductInfo $product): bool
