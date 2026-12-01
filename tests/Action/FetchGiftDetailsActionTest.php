@@ -658,6 +658,15 @@ describe('FetchGiftDetailsAction', function () {
             ))->once();
         });
 
+        it('keeps a title with a < sign whole', function () {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/']);
+            bolApi(['title' => 'USB-C kabel <1m']);
+
+            (new FetchGiftDetailsAction($gift))->handle(mockImageAction());
+
+            expect($gift->fresh()->title)->toBe('USB-C kabel <1m');
+        });
+
         it('asks for the country and language of the link', function (string $path, string $country, string $language) {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => "https://www.bol.com{$path}"]);
             bolApi();

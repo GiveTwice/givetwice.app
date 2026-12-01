@@ -82,7 +82,7 @@ class BolShopApi implements ShopApi
         $finalUrl = $response->json('url') ?? $url;
 
         $product = new ProductInfo(
-            name: $this->text($response->json('title')),
+            name: trim((string) $response->json('title')) ?: null,
             description: $this->text($response->json('description')),
             url: $url,
             priceInCents: $this->priceInCents($response->json('offer.price')),
