@@ -1065,16 +1065,16 @@
         },
         {
             "name": "givetwice/product-info-fetcher",
-            "version": "0.5.2",
+            "version": "0.5.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/GiveTwice/product-info-fetcher.git",
-                "reference": "4e0ec565d6171c1a329960f9c31ac7fdfbc76935"
+                "reference": "dc7831e2f550c4e7600c2b74b2282263d1ce4c06"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/GiveTwice/product-info-fetcher/zipball/4e0ec565d6171c1a329960f9c31ac7fdfbc76935",
-                "reference": "4e0ec565d6171c1a329960f9c31ac7fdfbc76935",
+                "url": "https://api.github.com/repos/GiveTwice/product-info-fetcher/zipball/dc7831e2f550c4e7600c2b74b2282263d1ce4c06",
+                "reference": "dc7831e2f550c4e7600c2b74b2282263d1ce4c06",
                 "shasum": ""
             },
             "require": {
@@ -1112,7 +1112,7 @@
             ],
             "support": {
                 "issues": "https://github.com/GiveTwice/product-info-fetcher/issues",
-                "source": "https://github.com/GiveTwice/product-info-fetcher/tree/0.5.2"
+                "source": "https://github.com/GiveTwice/product-info-fetcher/tree/0.5.3"
             },
             "funding": [
                 {
@@ -1120,7 +1120,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-24T12:09:14+00:00"
+            "time": "2026-12-01T18:30:12+00:00"
         },
         {
             "name": "graham-campbell/result-type",
