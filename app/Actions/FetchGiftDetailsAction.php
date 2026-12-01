@@ -98,6 +98,46 @@ class FetchGiftDetailsAction implements ShouldQueue
 
     private function fetchFromShopPage(): ProductInfo
     {
+        $direct = $this->fetchDirectly();
+
+        if ($direct !== null && ! in_array($direct->outcome, [FetchOutcome::Blocked, FetchOutcome::Error], true)) {
+            $product = $direct;
+        } else {
+            $product = $this->fetchWithFallbacks();
+            $product->attempts = [...$direct->attempts ?? [], ...$product->attempts];
+        }
+
+        if ($product->outcome === FetchOutcome::Incomplete && $this->landedElsewhere($product)) {
+            $product->outcome = FetchOutcome::Removed;
+        }
+
+        return $this->withFirecrawlFallback($product);
+    }
+
+    /**
+     * Asks the shop once without our proxy and without a browser, before the slower fetch through the proxy.
+     * Some shops show our proxy a captcha but serve our own server. Returns null when there is no proxy to compare with.
+     */
+    private function fetchDirectly(): ?ProductInfo
+    {
+        if ($this->fetcher !== null) {
+            return null;
+        }
+
+        if (blank(config('services.gift_fetcher.proxy'))) {
+            return null;
+        }
+
+        $product = $this->markChallengePages($this->createDirectFetcher()->fetchResult());
+        $product->attempts = array_map(fn (TransportAttempt $attempt): TransportAttempt => new TransportAttempt(
+            'direct', $attempt->statusCode, $attempt->finalUrl, $attempt->durationMs, $attempt->timedOut, $attempt->error,
+        ), $product->attempts);
+
+        return $product;
+    }
+
+    private function fetchWithFallbacks(): ProductInfo
+    {
         $fetcher = $this->getFetcher();
         $product = $fetcher->fetchResult();
         if ($this->shouldTryAmazonBrowser($product)) {
@@ -106,16 +146,17 @@ class FetchGiftDetailsAction implements ShouldQueue
             $product->attempts = [...$httpAttempts, ...$product->attempts];
         }
 
+        return $this->markChallengePages($product);
+    }
+
+    private function markChallengePages(ProductInfo $product): ProductInfo
+    {
         if ($product->outcome === FetchOutcome::Success
             && preg_match('/just a moment|shop online fashion/i', $product->name ?? '')) {
             $product->outcome = FetchOutcome::Blocked;
         }
 
-        if ($product->outcome === FetchOutcome::Incomplete && $this->landedElsewhere($product)) {
-            $product->outcome = FetchOutcome::Removed;
-        }
-
-        return $this->withFirecrawlFallback($product);
+        return $product;
     }
 
     /**
@@ -306,7 +347,19 @@ class FetchGiftDetailsAction implements ShouldQueue
 
     protected function createFetcher(): ProductInfoFetcher
     {
-        $fetcher = (new ProductInfoFetcher($this->gift->url))
+        $fetcher = $this->createDirectFetcher()->enableHeadlessFallback();
+        $proxy = config('services.gift_fetcher.proxy');
+
+        if ($proxy) {
+            $fetcher->viaProxy($proxy);
+        }
+
+        return $fetcher;
+    }
+
+    protected function createDirectFetcher(): ProductInfoFetcher
+    {
+        return (new ProductInfoFetcher($this->gift->url))
             ->setUserAgent(config('services.gift_fetcher.user_agent'))
             ->setTimeout(15)
             ->setConnectTimeout(10)
@@ -322,16 +375,7 @@ class FetchGiftDetailsAction implements ShouldQueue
                 'Sec-Fetch-Site' => 'none',
                 'Sec-Fetch-User' => '?1',
                 'Upgrade-Insecure-Requests' => '1',
-            ])
-            ->enableHeadlessFallback();
-
-        $proxy = config('services.gift_fetcher.proxy');
-
-        if ($proxy) {
-            $fetcher->viaProxy($proxy);
-        }
-
-        return $fetcher;
+            ]);
     }
 
     private function markAsFailed(array $error): void
