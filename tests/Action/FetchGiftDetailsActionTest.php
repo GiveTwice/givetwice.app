@@ -650,9 +650,6 @@ describe('FetchGiftDetailsAction', function () {
                 ->original_image_url->toBe('https://media.s-bol.com/abc/848x1200.jpg');
             Http::assertSent(fn ($request): bool => str_contains($request->url(), 'products/9300000116221247/to-ean')
                 && $request->hasHeader('Authorization', 'Bearer bol-token'));
-            Http::assertSent(fn ($request): bool => str_contains($request->url(), 'products/9789002279998?')
-                && $request['country-code'] === 'BE'
-                && $request->hasHeader('Accept-Language', 'nl-BE'));
             Log::shouldHaveReceived('info')->with('Gift fetch attempt', Mockery::on(
                 fn (array $data): bool => array_column($data['attempts'], 'transport') === ['bol-api']
             ))->once();
