@@ -446,8 +446,10 @@ class FetchGiftDetailsAction implements ShouldQueue
         $fetcher = $this->createDirectFetcher()->enableHeadlessFallback();
         $proxy = config('services.gift_fetcher.proxy');
 
+        // The proxy resolves the shop itself, so it gets a plain client. A shop that only resolves from
+        // Belgium, or only over IPv6, then still gets through.
         if ($proxy) {
-            $fetcher->viaProxy($proxy);
+            $fetcher->setClient(new Client)->viaProxy($proxy);
         }
 
         return $fetcher;
