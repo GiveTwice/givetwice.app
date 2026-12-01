@@ -193,13 +193,13 @@ class BolShopApi implements ShopApi
      */
     private function failure(float $started, Response $response): ProductInfo
     {
-        if ($response->status() === 401) {
+        if ($response->unauthorized()) {
             Cache::forget(self::TOKEN_CACHE_KEY);
         }
 
         return new ProductInfo(
             httpStatus: $response->status(),
-            outcome: $response->status() === 404 ? FetchOutcome::Removed : FetchOutcome::Error,
+            outcome: $response->notFound() ? FetchOutcome::Removed : FetchOutcome::Error,
             attempts: [$this->attempt($started, $response->status(), null, 'http_'.$response->status())],
         );
     }
