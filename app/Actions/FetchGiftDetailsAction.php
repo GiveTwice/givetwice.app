@@ -4,11 +4,14 @@ namespace App\Actions;
 
 use App\Models\Gift;
 use App\Support\FirecrawlProductFetcher;
+use App\Support\PublicHostsOnly;
 use App\Support\ShopApis\ShopApis;
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\ProductInfo;
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\TransportAttempt;
 use GiveTwice\ProductInfoFetcher\Enum\FetchOutcome;
 use GiveTwice\ProductInfoFetcher\ProductInfoFetcher;
+use GuzzleHttp\Client;
+use GuzzleHttp\HandlerStack;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Backoff;
@@ -447,6 +450,7 @@ class FetchGiftDetailsAction implements ShouldQueue
     protected function createDirectFetcher(): ProductInfoFetcher
     {
         return (new ProductInfoFetcher($this->gift->url))
+            ->setClient(new Client(['handler' => tap(HandlerStack::create())->push(new PublicHostsOnly)]))
             ->setUserAgent(config('services.gift_fetcher.user_agent'))
             ->setTimeout(15)
             ->setConnectTimeout(10)
