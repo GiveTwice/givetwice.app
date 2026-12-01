@@ -29,8 +29,12 @@ class FetchGiftDetailsAction implements ShouldQueue
 
     private ?ProductInfoFetcher $fetcher = null;
 
+    /**
+     * @param  bool  $viaFirecrawl  runs only the Firecrawl fallback, in the background after the first fetch
+     */
     public function __construct(
-        public readonly Gift $gift
+        public readonly Gift $gift,
+        public readonly bool $viaFirecrawl = false,
     ) {}
 
     public function setFetcher(ProductInfoFetcher $fetcher): self
@@ -42,6 +46,12 @@ class FetchGiftDetailsAction implements ShouldQueue
 
     public function handle(ProcessGiftImageAction $imageAction): void
     {
+        if ($this->viaFirecrawl) {
+            $this->fillFromFirecrawl($imageAction);
+
+            return;
+        }
+
         $started = microtime(true);
         $status = 'failed';
         $product = null;
@@ -69,23 +79,69 @@ class FetchGiftDetailsAction implements ShouldQueue
 
             throw $e;
         } finally {
-            Log::info('Gift fetch attempt', [
-                'gift_id' => $this->gift->id,
-                'host' => $this->gift->siteName(),
-                'status' => $status,
-                'outcome' => $product?->outcome->value ?? FetchOutcome::Error->value,
-                'final_url' => $this->redactUrl($product?->finalUrl),
-                'http_status' => $product?->httpStatus,
-                'attempts' => array_map(fn (TransportAttempt $attempt): array => [
-                    ...$attempt->toArray(),
-                    'finalUrl' => $this->redactUrl($attempt->finalUrl),
-                ], $product->attempts ?? []),
-                'duration_ms' => (int) round((microtime(true) - $started) * 1000),
-                'attempt' => $this->attempts(),
-            ]);
+            $this->logAttempt($product, $status, $started);
         }
 
         $imageAction->dispatchCompletedEvent($this->gift);
+
+        if ($this->needsFirecrawl($product)) {
+            self::dispatch($this->gift, viaFirecrawl: true);
+        }
+    }
+
+    /**
+     * Tries Firecrawl after our own fetch got no full product.
+     *
+     * Firecrawl often takes 30 seconds or more. So it runs in its own job, after the gift already shows what our own fetch found.
+     * It only changes the gift when it finds a full product, and never the fields the user edited.
+     */
+    private function fillFromFirecrawl(ProcessGiftImageAction $imageAction): void
+    {
+        $started = microtime(true);
+        $product = app(FirecrawlProductFetcher::class)->fetch($this->gift->url, $this->gift->user->preferredLocale());
+        $status = $product->outcome === FetchOutcome::Success ? 'completed' : 'unchanged';
+        $this->logAttempt($product, $status, $started);
+
+        if ($product->outcome !== FetchOutcome::Success) {
+            return;
+        }
+
+        $this->applyProduct($product, $imageAction);
+        $imageAction->dispatchCompletedEvent($this->gift);
+    }
+
+    /**
+     * Error outcomes are left out, because the job retries those itself. failed() starts Firecrawl after the last try.
+     */
+    private function needsFirecrawl(ProductInfo $product): bool
+    {
+        if (blank(config('services.firecrawl.key'))) {
+            return false;
+        }
+
+        if ($product->outcome === FetchOutcome::Consent) {
+            return ! $product->hasProductData();
+        }
+
+        return in_array($product->outcome, [FetchOutcome::Blocked, FetchOutcome::Incomplete], true);
+    }
+
+    private function logAttempt(?ProductInfo $product, string $status, float $started): void
+    {
+        Log::info('Gift fetch attempt', [
+            'gift_id' => $this->gift->id,
+            'host' => $this->gift->siteName(),
+            'status' => $status,
+            'outcome' => $product?->outcome->value ?? FetchOutcome::Error->value,
+            'final_url' => $this->redactUrl($product?->finalUrl),
+            'http_status' => $product?->httpStatus,
+            'attempts' => array_map(fn (TransportAttempt $attempt): array => [
+                ...$attempt->toArray(),
+                'finalUrl' => $this->redactUrl($attempt->finalUrl),
+            ], $product->attempts ?? []),
+            'duration_ms' => (int) round((microtime(true) - $started) * 1000),
+            'attempt' => $this->attempts(),
+        ]);
     }
 
     /**
@@ -111,7 +167,7 @@ class FetchGiftDetailsAction implements ShouldQueue
             $product->outcome = FetchOutcome::Removed;
         }
 
-        return $this->withFirecrawlFallback($product);
+        return $product;
     }
 
     /**
@@ -209,44 +265,6 @@ class FetchGiftDetailsAction implements ShouldQueue
             ], true);
     }
 
-    /**
-     * Tries Firecrawl when our own fetch got no product.
-     *
-     * When Firecrawl gets no product either, we keep our own result.
-     * The gift then fails or retries exactly as it would without Firecrawl.
-     * Firecrawl only runs on a job's first attempt, so one job never pays for more than one scrape.
-     */
-    private function withFirecrawlFallback(ProductInfo $product): ProductInfo
-    {
-        if ($this->attempts() > 1) {
-            return $product;
-        }
-
-        if (! $this->needsFallback($product)) {
-            return $product;
-        }
-
-        if (blank(config('services.firecrawl.key'))) {
-            return $product;
-        }
-
-        $fallback = app(FirecrawlProductFetcher::class)->fetch($this->gift->url, $this->gift->user->preferredLocale());
-
-        $result = $fallback->outcome === FetchOutcome::Success ? $fallback : $product;
-        $result->attempts = [...$product->attempts, ...$fallback->attempts];
-
-        return $result;
-    }
-
-    private function needsFallback(ProductInfo $product): bool
-    {
-        if ($product->outcome === FetchOutcome::Consent) {
-            return ! $product->hasProductData();
-        }
-
-        return in_array($product->outcome, [FetchOutcome::Blocked, FetchOutcome::Incomplete, FetchOutcome::Error], true);
-    }
-
     private function applyProduct(ProductInfo $product, ProcessGiftImageAction $imageAction): void
     {
         $this->gift->getConnection()->transaction(function () use ($product): void {
@@ -299,6 +317,11 @@ class FetchGiftDetailsAction implements ShouldQueue
 
     public function failed(?Throwable $exception): void
     {
+        // The gift already shows our own result. A failed Firecrawl run leaves it as it is.
+        if ($this->viaFirecrawl) {
+            return;
+        }
+
         $fallback = [
             'summary' => $exception
                 ? get_class($exception)
@@ -317,6 +340,10 @@ class FetchGiftDetailsAction implements ShouldQueue
         SlackAlert::message("⚠️ Gift fetch failed for <{$this->gift->url}|{$this->gift->title}> (<{$adminUrl}|#{$this->gift->id}>, owner: {$this->gift->user->email})");
 
         app(ProcessGiftImageAction::class)->dispatchCompletedEvent($this->gift);
+
+        if (filled(config('services.firecrawl.key'))) {
+            self::dispatch($this->gift, viaFirecrawl: true);
+        }
     }
 
     private function tryAddImageFromUrls(ProcessGiftImageAction $imageAction, array $imageUrls): void

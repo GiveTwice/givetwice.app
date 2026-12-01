@@ -15,7 +15,6 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
-use Illuminate\Contracts\Queue\Job;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -546,8 +545,61 @@ describe('FetchGiftDetailsAction', function () {
             config(['services.firecrawl.key' => 'fc-test']);
         });
 
-        it('fills a blocked gift from Firecrawl', function () {
-            $gift = Gift::factory()->pending()->for(User::factory()->state(['locale_preference' => 'nl']))->create(['url' => 'https://shop.example/product']);
+        it('finishes the gift right away and leaves Firecrawl to a background job', function (ProductInfo $product) {
+            $gift = Gift::factory()->pending()->for(User::factory())->create();
+            Http::fake();
+
+            (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher($product))->handle(mockImageAction());
+
+            Http::assertNothingSent();
+            expect($gift->fresh()->fetch_status)->not->toBe('fetching');
+            Queue::assertPushed(FetchGiftDetailsAction::class, fn (FetchGiftDetailsAction $job): bool => $job->viaFirecrawl && $job->gift->is($gift));
+        })->with([
+            'blocked' => fn () => new ProductInfo(outcome: FetchOutcome::Blocked, httpStatus: 403),
+            'incomplete' => fn () => new ProductInfo(outcome: FetchOutcome::Incomplete),
+            'no price' => fn () => new ProductInfo(name: 'Cadeaubon', outcome: FetchOutcome::Incomplete),
+            'consent without product data' => fn () => new ProductInfo(name: 'Cookie wall', outcome: FetchOutcome::Consent),
+            'unrecognized challenge title' => fn () => new ProductInfo(name: 'Just a moment', outcome: FetchOutcome::Success),
+        ]);
+
+        it('does not start Firecrawl when our own fetch settles the gift or will retry', function (ProductInfo $product) {
+            $gift = Gift::factory()->pending()->for(User::factory())->create();
+
+            rescue(fn () => (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher($product))->handle(mockImageAction()), report: false);
+
+            Queue::assertNotPushed(FetchGiftDetailsAction::class, fn (FetchGiftDetailsAction $job): bool => $job->viaFirecrawl);
+        })->with([
+            'success' => fn () => new ProductInfo(name: 'Product', outcome: FetchOutcome::Success),
+            'removed' => fn () => new ProductInfo(outcome: FetchOutcome::Removed, httpStatus: 404),
+            'consent with product data' => fn () => new ProductInfo(name: 'Product', priceInCents: 100, imageUrl: 'https://img.example/a.jpg', outcome: FetchOutcome::Consent),
+            'error' => fn () => new ProductInfo(outcome: FetchOutcome::Error),
+        ]);
+
+        it('does not start Firecrawl without an API key', function () {
+            config(['services.firecrawl.key' => null]);
+            $gift = Gift::factory()->pending()->for(User::factory())->create();
+
+            (new FetchGiftDetailsAction($gift))
+                ->setFetcher(mockFetcher(new ProductInfo(outcome: FetchOutcome::Blocked, httpStatus: 403)))
+                ->handle(mockImageAction());
+
+            Queue::assertNotPushed(FetchGiftDetailsAction::class, fn (FetchGiftDetailsAction $job): bool => $job->viaFirecrawl);
+            expect($gift->fresh())->fetch_status->toBe('failed');
+        });
+
+        it('starts Firecrawl after the last retry of an error', function () {
+            $gift = Gift::factory()->fetching()->for(User::factory())->create();
+            SlackAlert::shouldReceive('message')->once();
+
+            (new FetchGiftDetailsAction($gift))->failed(new RuntimeException('Product fetch: error'));
+
+            Queue::assertPushed(FetchGiftDetailsAction::class, fn (FetchGiftDetailsAction $job): bool => $job->viaFirecrawl);
+        });
+
+        it('fills the gift from Firecrawl in the background', function () {
+            $gift = Gift::factory()->for(User::factory()->state(['locale_preference' => 'nl']))->create([
+                'url' => 'https://shop.example/product', 'fetch_status' => 'failed', 'title' => 'Product',
+            ]);
             Http::fake(['api.firecrawl.dev/*' => Http::response(firecrawlProduct([
                 'name' => ' AIR FORCE 1 ',
                 'price' => 99.95,
@@ -557,12 +609,8 @@ describe('FetchGiftDetailsAction', function () {
             $images = Mockery::mock(ProcessGiftImageAction::class);
             $images->shouldReceive('fromUrl')->with(Mockery::any(), 'https://img.example/og.jpg')->once()->andReturn(true);
             $images->shouldReceive('dispatchCompletedEvent')->once();
-            Log::spy();
 
-            (new FetchGiftDetailsAction($gift))
-                ->setFetcher(mockFetcher(new ProductInfo(outcome: FetchOutcome::Blocked, httpStatus: 403,
-                    attempts: [new TransportAttempt('http', 403, $gift->url, 10)])))
-                ->handle($images);
+            (new FetchGiftDetailsAction($gift, viaFirecrawl: true))->handle($images);
 
             expect($gift->fresh())
                 ->fetch_status->toBe('completed')
@@ -573,82 +621,25 @@ describe('FetchGiftDetailsAction', function () {
             Http::assertSent(fn ($request): bool => $request->hasHeader('Authorization', 'Bearer fc-test')
                 && $request['url'] === $gift->url
                 && $request['location']['languages'] === ['nl-BE']);
-            Log::shouldHaveReceived('info')->with('Gift fetch attempt', Mockery::on(
-                fn (array $data): bool => array_column($data['attempts'], 'transport') === ['http', 'firecrawl']
-            ))->once();
         });
 
-        it('fills the gift from Firecrawl when our own fetch got no product', function (ProductInfo $product) {
-            $gift = Gift::factory()->pending()->for(User::factory())->create();
-            Http::fake(['api.firecrawl.dev/*' => Http::response(firecrawlProduct([]))]);
-
-            (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher($product))->handle(mockImageAction());
-
-            expect($gift->fresh())->fetch_status->toBe('completed')->title->toBe('Product');
-        })->with([
-            'error' => fn () => new ProductInfo(outcome: FetchOutcome::Error),
-            'incomplete' => fn () => new ProductInfo(outcome: FetchOutcome::Incomplete),
-            'consent without product data' => fn () => new ProductInfo(name: 'Cookie wall', outcome: FetchOutcome::Consent),
-            'unrecognized challenge title' => fn () => new ProductInfo(name: 'Just a moment', outcome: FetchOutcome::Success),
-        ]);
-
-        it('does not call Firecrawl when our own fetch settles the gift', function (ProductInfo $product) {
-            $gift = Gift::factory()->pending()->for(User::factory())->create();
-            Http::fake();
-
-            (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher($product))->handle(mockImageAction());
-
-            Http::assertNothingSent();
-        })->with([
-            'success' => fn () => new ProductInfo(name: 'Product', outcome: FetchOutcome::Success),
-            'removed' => fn () => new ProductInfo(outcome: FetchOutcome::Removed, httpStatus: 404),
-            'consent with product data' => fn () => new ProductInfo(name: 'Product', priceInCents: 100, imageUrl: 'https://img.example/a.jpg', outcome: FetchOutcome::Consent),
-        ]);
-
-        it('does not call Firecrawl again when the job retries', function () {
-            $gift = Gift::factory()->pending()->for(User::factory())->create();
-            Http::fake();
-            $job = Mockery::mock(Job::class);
-            $job->shouldReceive('attempts')->andReturn(2);
-
-            expect(fn () => (new FetchGiftDetailsAction($gift))
-                ->setJob($job)
-                ->setFetcher(mockFetcher(new ProductInfo(outcome: FetchOutcome::Error)))
-                ->handle(mockImageAction()))
-                ->toThrow(RuntimeException::class, 'Product fetch: error');
-
-            Http::assertNothingSent();
-        });
-
-        it('does not call Firecrawl without an API key', function () {
-            config(['services.firecrawl.key' => null]);
-            $gift = Gift::factory()->pending()->for(User::factory())->create();
-            Http::fake();
-
-            (new FetchGiftDetailsAction($gift))
-                ->setFetcher(mockFetcher(new ProductInfo(outcome: FetchOutcome::Blocked, httpStatus: 403)))
-                ->handle(mockImageAction());
-
-            Http::assertNothingSent();
-            expect($gift->fresh())->fetch_status->toBe('failed');
-        });
-
-        it('keeps our own failure when Firecrawl gets no product either', function (mixed $response) {
-            $gift = Gift::factory()->pending()->for(User::factory())->create(['title' => 'My wish']);
+        it('leaves the gift as it was when Firecrawl gets no product either', function (mixed $response) {
+            $gift = Gift::factory()->for(User::factory())->create([
+                'title' => 'Cadeaubon', 'fetch_status' => 'completed', 'price_in_cents' => null,
+            ]);
             Http::fake(['api.firecrawl.dev/*' => $response]);
             $images = Mockery::mock(ProcessGiftImageAction::class);
             $images->shouldNotReceive('fromUrl');
-            $images->shouldReceive('dispatchCompletedEvent')->once();
+            $images->shouldNotReceive('dispatchCompletedEvent');
 
-            (new FetchGiftDetailsAction($gift))
-                ->setFetcher(mockFetcher(new ProductInfo(outcome: FetchOutcome::Blocked, httpStatus: 403)))
-                ->handle($images);
+            (new FetchGiftDetailsAction($gift, viaFirecrawl: true))->handle($images);
 
-            expect($gift->fresh())->fetch_status->toBe('failed')->title->toBe('My wish')
-                ->fetch_error->toEqual(['summary' => 'Product fetch: blocked', 'outcome' => 'blocked', 'status_code' => 403]);
+            expect($gift->fresh())->fetch_status->toBe('completed')->title->toBe('Cadeaubon');
+            Queue::assertNotPushed(FetchGiftDetailsAction::class, fn (FetchGiftDetailsAction $job): bool => $job->viaFirecrawl);
         })->with([
             'out of credits' => fn () => Http::response(['success' => false, 'code' => 'insufficient_credits'], 402),
             'connection failure' => fn () => Http::failedConnection(),
+            'server error' => fn () => Http::response(['success' => false, 'code' => 'UNKNOWN_ERROR'], 500),
             'shop answered 403' => fn () => Http::response(firecrawlProduct(['name' => 'Access denied'], 403)),
             'not a product page' => fn () => Http::response(firecrawlProduct(['isProductPage' => false])),
             'no product name' => fn () => Http::response(firecrawlProduct(['name' => ''])),
@@ -657,14 +648,13 @@ describe('FetchGiftDetailsAction', function () {
             'no photo' => fn () => Http::response(firecrawlProduct(['imageUrls' => []])),
         ]);
 
-        it('still retries an error when Firecrawl fails too', function () {
-            $gift = Gift::factory()->pending()->for(User::factory())->create();
-            Http::fake(['api.firecrawl.dev/*' => Http::response(['success' => false, 'code' => 'UNKNOWN_ERROR'], 500)]);
+        it('does not mark the gift failed when the background run crashes', function () {
+            $gift = Gift::factory()->for(User::factory())->create(['title' => 'Cadeaubon', 'fetch_status' => 'completed']);
+            SlackAlert::shouldReceive('message')->never();
 
-            expect(fn () => (new FetchGiftDetailsAction($gift))
-                ->setFetcher(mockFetcher(new ProductInfo(outcome: FetchOutcome::Error)))
-                ->handle(mockImageAction()))
-                ->toThrow(RuntimeException::class, 'Product fetch: error');
+            (new FetchGiftDetailsAction($gift, viaFirecrawl: true))->failed(new RuntimeException('boom'));
+
+            expect($gift->fresh()->fetch_status)->toBe('completed');
         });
     });
 
