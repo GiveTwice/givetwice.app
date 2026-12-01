@@ -20,8 +20,8 @@ interface ShopApi
 
     /**
      * Fetches the product details for a link that supports() accepted.
-     * Return Success when hasProductData() is true.
-     * Return Incomplete with at least a name when the product has no price, such as a sold-out product.
+     * Return Success only when hasProductData() is true.
+     * Return Incomplete with a name and a photo or description when the product has no price, such as a sold-out product.
      * Both mark the gift as completed and fill in what they have.
      * Return Error when a later try might work. The fetch job then tries again.
      * Any other outcome marks the gift as failed.

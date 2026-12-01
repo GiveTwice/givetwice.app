@@ -28,9 +28,6 @@ class FetchGiftDetailsAction implements ShouldQueue
 
     private ?ProductInfoFetcher $fetcher = null;
 
-    /**
-     * @param  bool  $viaFirecrawl  runs only the Firecrawl fallback, in the background after the first fetch
-     */
     public function __construct(
         public readonly Gift $gift,
         public readonly bool $viaFirecrawl = false,
@@ -118,7 +115,8 @@ class FetchGiftDetailsAction implements ShouldQueue
     }
 
     /**
-     * Error outcomes are left out, because the job retries those itself. failed() starts Firecrawl after the last try.
+     * Says whether Firecrawl should try the link after our own fetch.
+     * Error outcomes are left out. The job retries those itself, and failed() starts Firecrawl after the last try.
      */
     private function needsFirecrawl(ProductInfo $product): bool
     {
@@ -216,6 +214,7 @@ class FetchGiftDetailsAction implements ShouldQueue
     /**
      * Asks the shop once without our proxy and without a browser, before the slower fetch through the proxy.
      * Some shops show our proxy a captcha but serve our own server. Returns null when there is no proxy to compare with.
+     * It also returns null when a test set its own fetcher with setFetcher(), so the test never reaches the real shop.
      */
     private function fetchDirectly(): ?ProductInfo
     {
@@ -248,6 +247,11 @@ class FetchGiftDetailsAction implements ShouldQueue
         return $this->markChallengePages($product);
     }
 
+    /**
+     * Marks challenge pages that the package does not recognize as blocked.
+     * Cloudflare titles its challenge page "Just a moment".
+     * SHEIN shows bots its storefront, titled "... Shop Online Fashion | SHEIN", instead of the product.
+     */
     private function markChallengePages(ProductInfo $product): ProductInfo
     {
         if (preg_match('/just a moment|shop online fashion/i', $product->name ?? '')) {
