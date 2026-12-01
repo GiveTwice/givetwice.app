@@ -50,10 +50,10 @@ class FetchGiftDetailsAction implements ShouldQueue
         try {
             $product = $this->fetchFromShopApi() ?? $this->fetchFromShopPage();
 
-            if ($product->outcome === FetchOutcome::Success
+            if ($this->isUsable($product)
                 || ($product->outcome === FetchOutcome::Consent && $product->hasProductData())) {
                 $this->applyProduct($product, $imageAction);
-                $status = $product->outcome === FetchOutcome::Success ? 'completed' : 'failed';
+                $status = $this->isUsable($product) ? 'completed' : 'failed';
             } else {
                 $error = $this->outcomeError($product);
                 if ($product->outcome === FetchOutcome::Error) {
@@ -108,10 +108,50 @@ class FetchGiftDetailsAction implements ShouldQueue
 
         if ($product->outcome === FetchOutcome::Success
             && preg_match('/just a moment|shop online fashion/i', $product->name ?? '')) {
-            $product->outcome = FetchOutcome::Incomplete;
+            $product->outcome = FetchOutcome::Blocked;
+        }
+
+        if ($product->outcome === FetchOutcome::Incomplete && $this->landedElsewhere($product)) {
+            $product->outcome = FetchOutcome::Removed;
         }
 
         return $this->withFirecrawlFallback($product);
+    }
+
+    /**
+     * Says whether the result is good enough to fill in the gift.
+     * Gift cards, sold-out products and pages that hide their price have no price.
+     * Their name and photo are still worth keeping.
+     */
+    private function isUsable(ProductInfo $product): bool
+    {
+        if ($product->outcome === FetchOutcome::Success) {
+            return true;
+        }
+
+        if ($product->outcome !== FetchOutcome::Incomplete) {
+            return false;
+        }
+
+        return filled($product->name);
+    }
+
+    /**
+     * Says whether the shop sent the link to its home page or to another page, which shops do when a product is gone.
+     */
+    private function landedElsewhere(ProductInfo $product): bool
+    {
+        if ($product->finalUrl === null) {
+            return false;
+        }
+
+        $finalPath = rtrim((string) parse_url((string) $product->finalUrl, PHP_URL_PATH), '/');
+
+        if ($finalPath === '') {
+            return true;
+        }
+
+        return $finalPath !== rtrim((string) parse_url($this->gift->url, PHP_URL_PATH), '/');
     }
 
     private function shouldTryAmazonBrowser(ProductInfo $product): bool
@@ -175,8 +215,8 @@ class FetchGiftDetailsAction implements ShouldQueue
                 'description' => $product->description ? Str::limit($product->description, 1497, '...') : $this->gift->description,
                 'price_in_cents' => $product->priceInCents,
                 'currency' => $product->priceCurrency ?: $this->gift->currency,
-                'fetch_status' => $product->outcome === FetchOutcome::Success ? 'completed' : 'failed',
-                'fetch_error' => $product->outcome === FetchOutcome::Success ? null : $this->outcomeError($product),
+                'fetch_status' => $this->isUsable($product) ? 'completed' : 'failed',
+                'fetch_error' => $this->isUsable($product) ? null : $this->outcomeError($product),
                 'fetch_attempts' => $this->attempts(),
                 'fetched_at' => now(),
                 'rating' => $product->rating,

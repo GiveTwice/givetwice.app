@@ -399,7 +399,34 @@ describe('FetchGiftDetailsAction', function () {
             'consent' => [200, '<h1>Before you continue</h1>', 'consent'],
             'not found' => [404, '<title>Not found</title>', 'removed'],
             'gone' => [410, '<title>Gone</title>', 'removed'],
-            'storefront' => [200, '<title>Online shop</title><meta property="og:image" content="https://example.com/logo.png">', 'incomplete'],
+        ]);
+
+        it('keeps the name and photo of a product page without a price', function () {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://shop.example/cadeaubon/']);
+            $product = new ProductInfo(name: 'Cadeaubon', description: 'Kies zelf het bedrag.', imageUrl: 'https://shop.example/bon.jpg',
+                allImageUrls: ['https://shop.example/bon.jpg'], finalUrl: 'https://shop.example/cadeaubon', httpStatus: 200, outcome: FetchOutcome::Incomplete);
+
+            (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher($product))->handle(mockImageAction(fromUrlSuccess: true));
+
+            expect($gift->fresh())->fetch_status->toBe('completed')->title->toBe('Cadeaubon')
+                ->description->toBe('Kies zelf het bedrag.')->price_in_cents->toBeNull()
+                ->original_image_url->toBe('https://shop.example/bon.jpg')->fetch_error->toBeNull();
+        });
+
+        it('ignores a page without a price that is not the page the link asked for', function (string $finalUrl) {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://shop.example/product/123', 'title' => 'My wish']);
+            $product = new ProductInfo(name: 'Online shop', imageUrl: 'https://shop.example/logo.png',
+                finalUrl: $finalUrl, httpStatus: 200, outcome: FetchOutcome::Incomplete);
+            $images = Mockery::mock(ProcessGiftImageAction::class);
+            $images->shouldNotReceive('fromUrl');
+            $images->shouldReceive('dispatchCompletedEvent')->once();
+
+            (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher($product))->handle($images);
+
+            expect($gift->fresh())->fetch_status->toBe('failed')->title->toBe('My wish');
+        })->with([
+            'redirected to the home page' => 'https://shop.example/',
+            'redirected to a category' => 'https://shop.example/c/lamps',
         ]);
 
         it('finishes terminal outcomes without retrying or importing page metadata', function (FetchOutcome $outcome, ?int $status) {
@@ -422,7 +449,6 @@ describe('FetchGiftDetailsAction', function () {
             'consent' => [FetchOutcome::Consent, 200],
             'removed' => [FetchOutcome::Removed, 404],
             'gone' => [FetchOutcome::Removed, 410],
-            'incomplete' => [FetchOutcome::Incomplete, 200],
         ]);
 
         it('retries error outcomes including transport timeouts', function (?int $status, bool $timedOut) {
@@ -658,6 +684,16 @@ describe('FetchGiftDetailsAction', function () {
             expect($gift->fresh()->title)->toBe('USB-C kabel <1m');
         });
 
+        it('keeps the name and photo of a sold-out bol product', function () {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/other-slug/9300000116221247/']);
+            fakeBolApi(['offer' => null]);
+
+            (new FetchGiftDetailsAction($gift))->handle(mockImageAction(fromUrlSuccess: true));
+
+            expect($gift->fresh())->fetch_status->toBe('completed')->title->toBe('De Buurtpolitie 19 - Hotel Edelweiss')
+                ->price_in_cents->toBeNull()->original_image_url->toBe('https://media.s-bol.com/abc/848x1200.jpg');
+        });
+
         it('asks for the country and language of the link', function (string $path, string $country, string $language) {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => "https://www.bol.com{$path}"]);
             fakeBolApi();
@@ -727,7 +763,7 @@ describe('FetchGiftDetailsAction', function () {
             expect($gift->fresh())->fetch_status->toBe('failed');
         })->with(['client_id', 'client_secret']);
 
-        it('fails without retrying when bol has no such product or it has no price', function (string $outcome, array $product = [], array $responses = []) {
+        it('fails without retrying when bol has no such product', function (string $outcome, array $product = [], array $responses = []) {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/', 'title' => 'My wish']);
             fakeBolApi($product, $responses);
             $fetcher = Mockery::mock(ProductInfoFetcher::class);
@@ -742,7 +778,6 @@ describe('FetchGiftDetailsAction', function () {
                 'outcome' => 'removed',
                 'responses' => ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::response(['status' => 404], 404)],
             ],
-            'out of stock' => fn () => ['outcome' => 'incomplete', 'product' => ['offer' => null]],
         ]);
 
         it('retries when the bol API fails', function (array $responses) {
