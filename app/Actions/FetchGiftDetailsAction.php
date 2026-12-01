@@ -13,7 +13,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\Queue;
-use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Support\Uri;
@@ -22,7 +21,6 @@ use Spatie\SlackAlerts\Facades\SlackAlert;
 use Throwable;
 
 #[Queue('fetch')]
-#[Tries(4)]
 #[Backoff([5, 30, 60])]
 class FetchGiftDetailsAction implements ShouldQueue
 {
@@ -37,6 +35,14 @@ class FetchGiftDetailsAction implements ShouldQueue
         public readonly Gift $gift,
         public readonly bool $viaFirecrawl = false,
     ) {}
+
+    /**
+     * Gives the Firecrawl run a single try, because every Firecrawl call is paid.
+     */
+    public function tries(): int
+    {
+        return $this->viaFirecrawl ? 1 : 4;
+    }
 
     public function setFetcher(ProductInfoFetcher $fetcher): self
     {
