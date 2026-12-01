@@ -561,21 +561,21 @@ describe('FetchGiftDetailsAction', function () {
             config(['services.firecrawl.key' => 'fc-test']);
         });
 
-        it('finishes the gift right away and leaves Firecrawl to a background job', function (ProductInfo $product) {
+        it('finishes the gift right away and leaves Firecrawl to a background job', function (ProductInfo $product, string $status) {
             $gift = Gift::factory()->pending()->for(User::factory())->create();
             Http::fake();
 
             (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher($product))->handle(mockImageAction());
 
             Http::assertNothingSent();
-            expect($gift->fresh()->fetch_status)->not->toBe('fetching');
+            expect($gift->fresh()->fetch_status)->toBe($status);
             Queue::assertPushed(FetchGiftDetailsAction::class, fn (FetchGiftDetailsAction $job): bool => $job->viaFirecrawl && $job->gift->is($gift));
         })->with([
-            'blocked' => fn () => new ProductInfo(outcome: FetchOutcome::Blocked, httpStatus: 403),
-            'incomplete' => fn () => new ProductInfo(outcome: FetchOutcome::Incomplete),
-            'no price' => fn () => new ProductInfo(name: 'Cadeaubon', outcome: FetchOutcome::Incomplete),
-            'consent without product data' => fn () => new ProductInfo(name: 'Cookie wall', outcome: FetchOutcome::Consent),
-            'unrecognized challenge title' => fn () => new ProductInfo(name: 'Just a moment', outcome: FetchOutcome::Success),
+            'blocked' => [fn () => new ProductInfo(outcome: FetchOutcome::Blocked, httpStatus: 403), 'failed'],
+            'incomplete' => [fn () => new ProductInfo(outcome: FetchOutcome::Incomplete), 'failed'],
+            'no price' => [fn () => new ProductInfo(name: 'Cadeaubon', imageUrl: 'https://img.example/bon.jpg', outcome: FetchOutcome::Incomplete), 'completed'],
+            'consent without product data' => [fn () => new ProductInfo(name: 'Cookie wall', outcome: FetchOutcome::Consent), 'failed'],
+            'unrecognized challenge title' => [fn () => new ProductInfo(name: 'Just a moment', outcome: FetchOutcome::Success), 'failed'],
         ]);
 
         it('does not start Firecrawl when our own fetch settles the gift', function (ProductInfo $product) {
