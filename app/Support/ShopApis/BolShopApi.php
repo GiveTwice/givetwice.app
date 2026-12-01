@@ -170,27 +170,22 @@ class BolShopApi implements ShopApi
     /**
      * bol asks clients to reuse a token until it expires,
      * and may block an IP address that asks for a new one on every request.
+     * We stop using a token 30 seconds early, so it cannot expire halfway through a fetch.
      */
     private function accessToken(): string
     {
-        $token = Cache::get(self::TOKEN_CACHE_KEY);
+        $token = Cache::remember(
+            self::TOKEN_CACHE_KEY,
+            fn (array $token): int => ($token['expires_in'] ?? 299) - 30,
+            fn (): array => Http::withBasicAuth(config('services.bol.client_id'), config('services.bol.client_secret'))
+                ->acceptJson()
+                ->timeout(10)
+                ->post('https://login.bol.com/token?grant_type=client_credentials')
+                ->throw()
+                ->json(),
+        );
 
-        if (is_string($token)) {
-            return $token;
-        }
-
-        $response = Http::withBasicAuth(config('services.bol.client_id'), config('services.bol.client_secret'))
-            ->acceptJson()
-            ->timeout(10)
-            ->post('https://login.bol.com/token?grant_type=client_credentials')
-            ->throw();
-
-        $token = (string) $response->json('access_token');
-
-        // We stop using the token 30 seconds early, so it cannot expire halfway through a fetch.
-        Cache::put(self::TOKEN_CACHE_KEY, $token, max(1, (int) $response->json('expires_in', 299) - 30));
-
-        return $token;
+        return $token['access_token'];
     }
 
     /**
