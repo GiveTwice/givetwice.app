@@ -75,7 +75,7 @@ class BolShopApi implements ShopApi
 
         $imageUrl = $response->json('image.url');
         $imageUrls = collect([$this->largestPhoto($catalog, $ean), $imageUrl])
-            ->filter(fn (mixed $url): bool => is_string($url))
+            ->filter(fn (mixed $photo): bool => is_string($photo))
             ->unique()
             ->values()
             ->all();
