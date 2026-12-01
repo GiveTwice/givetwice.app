@@ -86,13 +86,18 @@ function fakeBolApi(array $product = [], array $responses = []): void
     ]);
 }
 
-function actionWithFetchers(Gift $gift, Response $direct, ?Response $proxied = null): FetchGiftDetailsAction
+function actionWithFetchers(Gift $gift, Response $direct, ?Response $proxied = null, ?Response $home = null): FetchGiftDetailsAction
 {
-    return new class($gift, $direct, $proxied) extends FetchGiftDetailsAction
+    return new class($gift, $direct, $proxied, $home) extends FetchGiftDetailsAction
     {
-        public function __construct(Gift $gift, private Response $direct, private ?Response $proxied)
+        public function __construct(Gift $gift, private Response $direct, private ?Response $proxied, private ?Response $home)
         {
             parent::__construct($gift);
+        }
+
+        protected function createHomeFetcher(): ProductInfoFetcher
+        {
+            return (new ProductInfoFetcher($this->gift->url))->setClient(new Client(['handler' => HandlerStack::create(new MockHandler(array_filter([$this->home])))]));
         }
 
         protected function createDirectFetcher(): ProductInfoFetcher
@@ -893,6 +898,51 @@ describe('FetchGiftDetailsAction', function () {
                 fn (array $data): bool => array_column($data['attempts'], 'transport') === ['direct', 'http']
             ))->once();
         });
+    });
+
+    describe('home connection as the last route', function () {
+        beforeEach(function () {
+            config(['services.gift_fetcher.proxy' => 'http://proxy.example.test:3128', 'services.gift_fetcher.home_proxy' => 'http://127.0.0.1:1055']);
+        });
+
+        it('fetches through the home connection when the shop blocks our server and our proxy', function () {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://shop.example/sjaal']);
+            $page = '<script type="application/ld+json">{"@type":"Product","name":"Colsjaal","image":"https://shop.example/sjaal.jpg","offers":{"price":"26.20","priceCurrency":"EUR"}}</script>';
+            Log::spy();
+
+            actionWithFetchers($gift, new Response(403), new Response(403), new Response(200, [], $page))->handle(mockImageAction());
+
+            expect($gift->fresh())->fetch_status->toBe('completed')->title->toBe('Colsjaal');
+            Log::shouldHaveReceived('info')->with('Gift fetch attempt', Mockery::on(
+                fn (array $data): bool => array_column($data['attempts'], 'transport') === ['direct', 'http', 'home']
+            ))->once();
+        });
+
+        it('keeps the blocked result when the home connection gets no further', function (Response $home) {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://shop.example/sjaal']);
+
+            actionWithFetchers($gift, new Response(403), new Response(403), $home)->handle(mockImageAction());
+
+            expect($gift->fresh())->fetch_status->toBe('failed')->fetch_error->toHaveKey('outcome', 'blocked');
+        })->with([
+            'blocked at home too' => fn () => new Response(403),
+            'home connection down' => fn () => new Response(502),
+        ]);
+
+        it('leaves the home connection alone when it is not set up or not needed', function (?string $homeProxy, int $proxiedStatus) {
+            config(['services.gift_fetcher.home_proxy' => $homeProxy]);
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://shop.example/sjaal']);
+            Log::spy();
+
+            actionWithFetchers($gift, new Response(403), new Response($proxiedStatus, [], '<title>Sjaal</title>'))->handle(mockImageAction());
+
+            Log::shouldHaveReceived('info')->with('Gift fetch attempt', Mockery::on(
+                fn (array $data): bool => array_column($data['attempts'], 'transport') === ['direct', 'http']
+            ))->once();
+        })->with([
+            'not set up' => [null, 403],
+            'our proxy got through' => ['http://127.0.0.1:1055', 200],
+        ]);
     });
 
     describe('Amazon browser policy', function () {
