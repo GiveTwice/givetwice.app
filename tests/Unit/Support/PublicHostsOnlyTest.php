@@ -29,6 +29,7 @@ it('refuses a link to a private or reserved address', function (string $url) {
     'unknown host' => 'http://nonexistent.invalid/',
     'percent-encoded host' => 'http://%31%32%37.0.0.1/',
     'international host' => 'http://bücher.example/',
+    'leading hyphen' => 'http://-shop.example/',
 ]);
 
 it('refuses a redirect from a public page into a private address', function () {

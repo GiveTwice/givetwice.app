@@ -22,7 +22,8 @@ class PublicHostsOnly
 
             // curl decodes percent-encoded and international host names before it connects.
             // Only a plain ASCII name is sure to be the same name that curl looks up for the pin.
-            if (! preg_match('/^[a-z0-9.-]+$/i', $uri->getHost())) {
+            // A leading hyphen would make curl read the pin as an instruction to remove one.
+            if (! preg_match('/^[a-z0-9][a-z0-9.-]*$/i', $uri->getHost())) {
                 return Create::rejectionFor(new ConnectException('Not a plain host name: '.$uri->getHost(), $request));
             }
 
