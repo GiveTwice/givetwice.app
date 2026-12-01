@@ -221,18 +221,12 @@ class FetchGiftDetailsAction implements ShouldQueue
     }
 
     /**
-     * Returns what identifies the page a link points at: its path.
-     * A link to the root, like /?product=bon, is told apart by its query instead.
+     * Returns what identifies the page a link points at: its path and its query.
+     * Some shops address a product by its query, on the root or on a shared path like /index.php.
      */
     private function pageOf(string $url): string
     {
-        $path = Uri::of($url)->path();
-
-        if ($path !== '/') {
-            return $path;
-        }
-
-        return '/?'.parse_url($url, PHP_URL_QUERY);
+        return Uri::of($url)->path().'?'.parse_url($url, PHP_URL_QUERY);
     }
 
     /**

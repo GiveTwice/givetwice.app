@@ -472,6 +472,7 @@ describe('FetchGiftDetailsAction', function () {
             'redirected to the home page' => 'https://shop.example/',
             'redirected to a category' => 'https://shop.example/c/lamps',
             'a root link redirected to the home page' => ['https://shop.example/', 'https://shop.example/?product=bon'],
+            'a product route redirected to a category route' => ['https://shop.example/index.php?route=product/category&path=7', 'https://shop.example/index.php?route=product/product&product_id=42'],
         ]);
 
         it('finishes terminal outcomes without retrying or importing page metadata', function (FetchOutcome $outcome, ?int $status) {
