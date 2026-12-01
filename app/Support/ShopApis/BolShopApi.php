@@ -114,10 +114,6 @@ class BolShopApi implements ShopApi
             return null;
         }
 
-        if (! $response->successful()) {
-            return null;
-        }
-
         $renditions = $response->collect('images')->sortBy('order')->value('renditions');
         $url = collect($renditions)->sortByDesc('width')->value('url');
 
