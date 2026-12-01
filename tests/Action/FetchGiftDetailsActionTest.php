@@ -455,9 +455,9 @@ describe('FetchGiftDetailsAction', function () {
             expect($gift->fresh())->fetch_status->toBe('failed')->title->toBe('My wish');
         });
 
-        it('ignores a page without a price that is not the page the link asked for', function (string $finalUrl) {
+        it('ignores a page without a price that is not the page the link asked for', function (string $finalUrl, string $url = 'https://shop.example/product/123') {
             config(['services.firecrawl.key' => 'fc-test']);
-            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://shop.example/product/123', 'title' => 'My wish']);
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => $url, 'title' => 'My wish']);
             $product = new ProductInfo(name: 'Online shop', imageUrl: 'https://shop.example/logo.png',
                 finalUrl: $finalUrl, httpStatus: 200, outcome: FetchOutcome::Incomplete);
             $images = Mockery::mock(ProcessGiftImageAction::class);
@@ -471,6 +471,7 @@ describe('FetchGiftDetailsAction', function () {
         })->with([
             'redirected to the home page' => 'https://shop.example/',
             'redirected to a category' => 'https://shop.example/c/lamps',
+            'a root link redirected to the home page' => ['https://shop.example/', 'https://shop.example/?product=bon'],
         ]);
 
         it('finishes terminal outcomes without retrying or importing page metadata', function (FetchOutcome $outcome, ?int $status) {

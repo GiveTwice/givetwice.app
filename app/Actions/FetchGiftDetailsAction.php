@@ -213,11 +213,26 @@ class FetchGiftDetailsAction implements ShouldQueue
             return $product;
         }
 
-        if (Uri::of($product->finalUrl)->path() === Uri::of($this->gift->url)->path()) {
+        if ($this->pageOf($product->finalUrl) === $this->pageOf($this->gift->url)) {
             return $product;
         }
 
         return new ProductInfo(outcome: FetchOutcome::Incomplete, finalUrl: $product->finalUrl, httpStatus: $product->httpStatus, attempts: $product->attempts);
+    }
+
+    /**
+     * Returns what identifies the page a link points at: its path.
+     * A link to the root, like /?product=bon, is told apart by its query instead.
+     */
+    private function pageOf(string $url): string
+    {
+        $path = Uri::of($url)->path();
+
+        if ($path !== '/') {
+            return $path;
+        }
+
+        return '/?'.parse_url($url, PHP_URL_QUERY);
     }
 
     /**
