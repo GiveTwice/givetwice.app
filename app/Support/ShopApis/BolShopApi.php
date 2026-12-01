@@ -7,6 +7,7 @@ use GiveTwice\ProductInfoFetcher\DataTransferObjects\TransportAttempt;
 use GiveTwice\ProductInfoFetcher\Enum\FetchOutcome;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -59,6 +60,11 @@ class BolShopApi implements ShopApi
             ]);
         } catch (ConnectionException) {
             return new ProductInfo(outcome: FetchOutcome::Error, attempts: [$this->attempt($started, null, null, 'connection_failed')]);
+        } catch (RequestException $exception) {
+            // Only the token request throws this. bol's login can fail for a moment, so the job tries again.
+            $status = $exception->response->status();
+
+            return new ProductInfo(httpStatus: $status, outcome: FetchOutcome::Error, attempts: [$this->attempt($started, $status, null, "token_http_{$status}")]);
         }
 
         if (! $response->successful()) {

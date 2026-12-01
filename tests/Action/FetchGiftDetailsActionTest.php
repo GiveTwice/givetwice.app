@@ -741,16 +741,17 @@ describe('FetchGiftDetailsAction', function () {
             'out of stock' => fn () => [['offer' => null], [], 'incomplete'],
         ]);
 
-        it('retries when the bol API fails', function (mixed $response) {
+        it('retries when the bol API fails', function (array $responses) {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/']);
-            bolApi(responses: ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => $response]);
+            bolApi(responses: $responses);
 
             expect(fn () => (new FetchGiftDetailsAction($gift))->handle(mockImageAction()))
                 ->toThrow(RuntimeException::class, 'Product fetch: error');
         })->with([
-            'server error' => fn () => Http::response(null, 503),
-            'rate limited' => fn () => Http::response(null, 429),
-            'connection failure' => fn () => Http::failedConnection(),
+            'server error' => fn () => ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::response(null, 503)],
+            'rate limited' => fn () => ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::response(null, 429)],
+            'connection failure' => fn () => ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::failedConnection()],
+            'token request failed' => fn () => ['login.bol.com/token*' => Http::response(['error' => 'invalid_client'], 401)],
         ]);
 
         it('asks for a new access token after bol rejects the old one', function () {
