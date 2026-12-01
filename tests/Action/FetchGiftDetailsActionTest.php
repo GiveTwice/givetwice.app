@@ -739,7 +739,7 @@ describe('FetchGiftDetailsAction', function () {
             expect($gift->fresh())->fetch_status->toBe('failed');
         });
 
-        it('fails without retrying when bol has no such product or it has no price', function (array $product, array $responses, string $outcome) {
+        it('fails without retrying when bol has no such product or it has no price', function (string $outcome, array $product = [], array $responses = []) {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/', 'title' => 'My wish']);
             fakeBolApi($product, $responses);
             $fetcher = Mockery::mock(ProductInfoFetcher::class);
@@ -750,8 +750,11 @@ describe('FetchGiftDetailsAction', function () {
             expect($gift->fresh())->fetch_status->toBe('failed')->title->toBe('My wish')
                 ->and($gift->fresh()->fetch_error['outcome'])->toBe($outcome);
         })->with([
-            'unknown product' => fn () => [[], ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::response(['status' => 404], 404)], 'removed'],
-            'out of stock' => fn () => [['offer' => null], [], 'incomplete'],
+            'unknown product' => fn () => [
+                'outcome' => 'removed',
+                'responses' => ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::response(['status' => 404], 404)],
+            ],
+            'out of stock' => fn () => ['outcome' => 'incomplete', 'product' => ['offer' => null]],
         ]);
 
         it('retries when the bol API fails', function (array $responses) {
