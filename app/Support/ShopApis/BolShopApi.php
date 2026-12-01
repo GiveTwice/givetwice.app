@@ -223,7 +223,8 @@ class BolShopApi implements ShopApi
 
         $withBreaks = preg_replace('#<br\s*/?>|</(p|li|h[1-6]|div)>#i', "\n", $value) ?? $value;
         $text = html_entity_decode(strip_tags($withBreaks), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $text = trim(preg_replace("/\n{3,}/", "\n\n", preg_replace('/[ \t]+/', ' ', $text) ?? $text) ?? $text);
+        $text = preg_replace('/[ \t]+/', ' ', $text) ?? $text;
+        $text = trim(preg_replace("/\n{3,}/", "\n\n", $text) ?? $text);
 
         return $text === '' ? null : $text;
     }
