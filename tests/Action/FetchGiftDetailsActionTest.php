@@ -75,8 +75,6 @@ function fakeBolApi(array $product = [], array $responses = []): void
             ]],
         ]]),
         'api.bol.com/marketing/catalog/v1/products/*' => Http::response([
-            'ean' => '9789002279998',
-            'bolProductId' => 9300000116221247,
             'title' => 'De Buurtpolitie 19 - Hotel Edelweiss',
             'description' => '<h3>Het team van de buurtpolitie &amp; een hotel.</h3><p>Spannend!</p>',
             'url' => 'https://www.bol.com/be/nl/p/de-buurtpolitie-19-hotel-edelweiss/9300000116221247/',
