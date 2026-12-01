@@ -64,13 +64,20 @@ function bolApi(array $product = [], array $responses = []): void
     Http::fake([
         'login.bol.com/token*' => Http::response(['access_token' => 'bol-token', 'token_type' => 'Bearer', 'expires_in' => 299]),
         'api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::response(['ean' => '9789002279998']),
+        'api.bol.com/marketing/catalog/v1/products/*/media' => Http::response(['ean' => '9789002279998', 'images' => [
+            ['order' => 1, 'renditions' => [
+                ['width' => 550, 'height' => 778, 'url' => 'https://media.s-bol.com/abc/550x778.jpg'],
+                ['width' => 848, 'height' => 1200, 'url' => 'https://media.s-bol.com/abc/848x1200.jpg'],
+                ['width' => 42, 'height' => 60, 'url' => 'https://media.s-bol.com/abc/42x60.jpg'],
+            ]],
+        ]]),
         'api.bol.com/marketing/catalog/v1/products/*' => Http::response([
             'ean' => '9789002279998',
             'bolProductId' => 9300000116221247,
             'title' => 'De Buurtpolitie 19 - Hotel Edelweiss',
-            'description' => '<p>Het team van de buurtpolitie &amp; een hotel.</p><p>Spannend!</p>',
+            'description' => '<h3>Het team van de buurtpolitie &amp; een hotel.</h3><p>Spannend!</p>',
             'url' => 'https://www.bol.com/be/nl/p/de-buurtpolitie-19-hotel-edelweiss/9300000116221247/',
-            'image' => ['mimeType' => 'image/jpeg', 'width' => 550, 'height' => 550, 'url' => 'https://media.s-bol.com/abc/550x550.jpg'],
+            'image' => ['mimeType' => 'image/jpeg', 'width' => 550, 'height' => 778, 'url' => 'https://media.s-bol.com/abc/550x778.jpg'],
             'rating' => 4.6,
             'offer' => ['price' => 7.99, 'deliveryDescription' => 'Op voorraad'],
             ...$product,
@@ -624,7 +631,7 @@ describe('FetchGiftDetailsAction', function () {
             $fetcher = Mockery::mock(ProductInfoFetcher::class);
             $fetcher->shouldNotReceive('fetchResult');
             $images = Mockery::mock(ProcessGiftImageAction::class);
-            $images->shouldReceive('fromUrl')->with(Mockery::any(), 'https://media.s-bol.com/abc/550x550.jpg')->once()->andReturn(true);
+            $images->shouldReceive('fromUrl')->with(Mockery::any(), 'https://media.s-bol.com/abc/848x1200.jpg')->once()->andReturn(true);
             $images->shouldReceive('dispatchCompletedEvent')->once();
             Log::spy();
 
@@ -637,7 +644,7 @@ describe('FetchGiftDetailsAction', function () {
                 ->price_in_cents->toBe(799)
                 ->currency->toBe('EUR')
                 ->rating->toEqual(4.6)
-                ->original_image_url->toBe('https://media.s-bol.com/abc/550x550.jpg');
+                ->original_image_url->toBe('https://media.s-bol.com/abc/848x1200.jpg');
             Http::assertSent(fn ($request): bool => str_contains($request->url(), 'products/9300000116221247/to-ean')
                 && $request->hasHeader('Authorization', 'Bearer bol-token'));
             Http::assertSent(fn ($request): bool => str_contains($request->url(), 'products/9789002279998?')
@@ -671,8 +678,25 @@ describe('FetchGiftDetailsAction', function () {
                 (new FetchGiftDetailsAction($gift))->handle(mockImageAction());
             }
 
-            Http::assertSentCount(5);
+            Http::assertSentCount(7);
         });
+
+        it('uses the photo from the product when bol has no larger one', function (mixed $media) {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/']);
+            bolApi(responses: ['api.bol.com/marketing/catalog/v1/products/*/media' => $media]);
+            $images = Mockery::mock(ProcessGiftImageAction::class);
+            $images->shouldReceive('fromUrl')->with(Mockery::any(), 'https://media.s-bol.com/abc/550x778.jpg')->once()->andReturn(true);
+            $images->shouldReceive('dispatchCompletedEvent')->once();
+
+            (new FetchGiftDetailsAction($gift))->handle($images);
+
+            expect($gift->fresh())->fetch_status->toBe('completed')
+                ->original_image_url->toBe('https://media.s-bol.com/abc/550x778.jpg');
+        })->with([
+            'media failed' => fn () => Http::response(null, 500),
+            'no media' => fn () => Http::response(['ean' => '9789002279998', 'images' => []]),
+            'connection failure' => fn () => Http::failedConnection(),
+        ]);
 
         it('fetches the link the normal way when it is not a bol.com product page', function (string $url) {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => $url]);

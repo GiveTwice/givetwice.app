@@ -63,6 +63,11 @@ class BolProductFetcher
         }
 
         $imageUrl = $response->json('image.url');
+        $imageUrls = collect([$this->largestPhoto($page['language'], $toEan->json('ean')), $imageUrl])
+            ->filter(fn (mixed $url): bool => is_string($url))
+            ->unique()
+            ->values()
+            ->all();
         $finalUrl = $response->json('url') ?? $url;
 
         $product = new ProductInfo(
@@ -72,7 +77,7 @@ class BolProductFetcher
             priceInCents: $this->priceInCents($response->json('offer.price')),
             priceCurrency: 'EUR',
             imageUrl: is_string($imageUrl) ? $imageUrl : null,
-            allImageUrls: is_string($imageUrl) ? [$imageUrl] : [],
+            allImageUrls: $imageUrls,
             gtin: $toEan->json('ean'),
             rating: is_numeric($response->json('rating')) ? (float) $response->json('rating') : null,
             finalUrl: $finalUrl,
@@ -84,6 +89,29 @@ class BolProductFetcher
         $product->outcome = $product->hasProductData() ? FetchOutcome::Success : FetchOutcome::Incomplete;
 
         return $product;
+    }
+
+    /**
+     * The product answer only holds a photo of 550 pixels. The media answer also has 1200 pixels,
+     * which is sharper on the gift page. Without it, the 550 pixel photo is still good enough.
+     */
+    private function largestPhoto(string $language, string $ean): ?string
+    {
+        try {
+            $response = $this->catalog($language)->get("products/{$ean}/media");
+        } catch (ConnectionException) {
+            return null;
+        }
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $url = collect($response->json('images.0.renditions'))
+            ->sortByDesc('width')
+            ->value('url');
+
+        return is_string($url) ? $url : null;
     }
 
     /**
@@ -126,7 +154,7 @@ class BolProductFetcher
     }
 
     /**
-     * A token is valid for about five minutes. bol asks clients to reuse it until then,
+     * bol asks clients to reuse a token until it expires,
      * and may block an IP address that asks for a new one on every request.
      */
     private function accessToken(): string
@@ -189,7 +217,7 @@ class BolProductFetcher
             return null;
         }
 
-        $withBreaks = preg_replace('#<br\s*/?>|</p>|</li>#i', "\n", $value) ?? $value;
+        $withBreaks = preg_replace('#<br\s*/?>|</(p|li|h[1-6]|div)>#i', "\n", $value) ?? $value;
         $text = html_entity_decode(strip_tags($withBreaks), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $text = trim(preg_replace("/\n{3,}/", "\n\n", preg_replace('/[ \t]+/', ' ', $text) ?? $text) ?? $text);
 
