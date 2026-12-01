@@ -16,6 +16,7 @@ use Illuminate\Queue\Attributes\Queue;
 use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Support\Uri;
 use RuntimeException;
 use Spatie\SlackAlerts\Facades\SlackAlert;
 use Throwable;
@@ -163,7 +164,8 @@ class FetchGiftDetailsAction implements ShouldQueue
         }
 
         if ($product->outcome === FetchOutcome::Incomplete && $this->landedElsewhere($product)) {
-            $product->outcome = FetchOutcome::Removed;
+            // The name and photo belong to another page. The result stays Incomplete, so Firecrawl still tries the link.
+            $product = new ProductInfo(outcome: FetchOutcome::Incomplete, finalUrl: $product->finalUrl, httpStatus: $product->httpStatus, attempts: $product->attempts);
         }
 
         return $product;
@@ -261,7 +263,7 @@ class FetchGiftDetailsAction implements ShouldQueue
     }
 
     /**
-     * Says whether the shop sent the link to its home page or to another page, which shops do when a product is gone.
+     * Says whether the shop sent the link to another page, which shops do when a product is gone.
      */
     private function landedElsewhere(ProductInfo $product): bool
     {
@@ -269,13 +271,7 @@ class FetchGiftDetailsAction implements ShouldQueue
             return false;
         }
 
-        $finalPath = rtrim((string) parse_url((string) $product->finalUrl, PHP_URL_PATH), '/');
-
-        if ($finalPath === '') {
-            return true;
-        }
-
-        return $finalPath !== rtrim((string) parse_url($this->gift->url, PHP_URL_PATH), '/');
+        return Uri::of($product->finalUrl)->path() !== Uri::of($this->gift->url)->path();
     }
 
     private function shouldTryAmazonBrowser(ProductInfo $product): bool

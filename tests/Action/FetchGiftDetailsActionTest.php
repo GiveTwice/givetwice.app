@@ -424,17 +424,20 @@ describe('FetchGiftDetailsAction', function () {
             'storefront' => [200, '<title>Welcome to our storefront</title>', 'incomplete'],
         ]);
 
-        it('keeps the name and photo of a product page without a price', function () {
-            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://shop.example/cadeaubon/']);
+        it('keeps the name and photo of a product page without a price', function (string $url, string $finalUrl) {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => $url]);
             $product = new ProductInfo(name: 'Cadeaubon', description: 'Kies zelf het bedrag.', imageUrl: 'https://shop.example/bon.jpg',
-                allImageUrls: ['https://shop.example/bon.jpg'], finalUrl: 'https://shop.example/cadeaubon', httpStatus: 200, outcome: FetchOutcome::Incomplete);
+                allImageUrls: ['https://shop.example/bon.jpg'], finalUrl: $finalUrl, httpStatus: 200, outcome: FetchOutcome::Incomplete);
 
             (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher($product))->handle(mockImageAction(fromUrlSuccess: true));
 
             expect($gift->fresh())->fetch_status->toBe('completed')->title->toBe('Cadeaubon')
                 ->description->toBe('Kies zelf het bedrag.')->price_in_cents->toBeNull()
                 ->original_image_url->toBe('https://shop.example/bon.jpg')->fetch_error->toBeNull();
-        });
+        })->with([
+            'a product page' => ['https://shop.example/cadeaubon/', 'https://shop.example/cadeaubon'],
+            'a product addressed by a query string' => ['https://shop.example/?product=bon', 'https://shop.example/?product=bon'],
+        ]);
 
         it('does not keep a page without a price that only names the shop', function () {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.zalando.be/rayi-small-wallet-beige-ab1234.html', 'title' => 'My wish']);
@@ -449,6 +452,7 @@ describe('FetchGiftDetailsAction', function () {
         });
 
         it('ignores a page without a price that is not the page the link asked for', function (string $finalUrl) {
+            config(['services.firecrawl.key' => 'fc-test']);
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://shop.example/product/123', 'title' => 'My wish']);
             $product = new ProductInfo(name: 'Online shop', imageUrl: 'https://shop.example/logo.png',
                 finalUrl: $finalUrl, httpStatus: 200, outcome: FetchOutcome::Incomplete);
@@ -459,6 +463,7 @@ describe('FetchGiftDetailsAction', function () {
             (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher($product))->handle($images);
 
             expect($gift->fresh())->fetch_status->toBe('failed')->title->toBe('My wish');
+            Queue::assertPushed(FetchGiftDetailsAction::class, fn (FetchGiftDetailsAction $job): bool => $job->viaFirecrawl);
         })->with([
             'redirected to the home page' => 'https://shop.example/',
             'redirected to a category' => 'https://shop.example/c/lamps',
