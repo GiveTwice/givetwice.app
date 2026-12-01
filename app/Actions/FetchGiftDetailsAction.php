@@ -207,8 +207,7 @@ class FetchGiftDetailsAction implements ShouldQueue
 
     private function markChallengePages(ProductInfo $product): ProductInfo
     {
-        if ($product->outcome === FetchOutcome::Success
-            && preg_match('/just a moment|shop online fashion/i', $product->name ?? '')) {
+        if (preg_match('/just a moment|shop online fashion/i', $product->name ?? '')) {
             $product->outcome = FetchOutcome::Blocked;
         }
 
