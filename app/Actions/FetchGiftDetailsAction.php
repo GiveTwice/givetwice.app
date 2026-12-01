@@ -60,10 +60,10 @@ class FetchGiftDetailsAction implements ShouldQueue
         try {
             $product = $this->fetchFromShopApi() ?? $this->fetchFromShopPage();
 
-            if ($this->isUsable($product)
+            if ($this->completesGift($product)
                 || ($product->outcome === FetchOutcome::Consent && $product->hasProductData())) {
                 $this->applyProduct($product, $imageAction);
-                $status = $this->isUsable($product) ? 'completed' : 'failed';
+                $status = $this->completesGift($product) ? 'completed' : 'failed';
             } else {
                 $error = $this->outcomeError($product);
                 if ($product->outcome === FetchOutcome::Error) {
@@ -215,11 +215,11 @@ class FetchGiftDetailsAction implements ShouldQueue
     }
 
     /**
-     * Says whether the result is good enough to fill in the gift.
+     * Says whether the result completes the gift.
      * Gift cards, sold-out products and pages that hide their price have no price.
      * Their name and photo are still worth keeping.
      */
-    private function isUsable(ProductInfo $product): bool
+    private function completesGift(ProductInfo $product): bool
     {
         if ($product->outcome === FetchOutcome::Success) {
             return true;
@@ -273,8 +273,8 @@ class FetchGiftDetailsAction implements ShouldQueue
                 'description' => $product->description ? Str::limit($product->description, 1497, '...') : $this->gift->description,
                 'price_in_cents' => $product->priceInCents,
                 'currency' => $product->priceCurrency ?: $this->gift->currency,
-                'fetch_status' => $this->isUsable($product) ? 'completed' : 'failed',
-                'fetch_error' => $this->isUsable($product) ? null : $this->outcomeError($product),
+                'fetch_status' => $this->completesGift($product) ? 'completed' : 'failed',
+                'fetch_error' => $this->completesGift($product) ? null : $this->outcomeError($product),
                 'fetch_attempts' => $this->attempts(),
                 'fetched_at' => now(),
                 'rating' => $product->rating,
