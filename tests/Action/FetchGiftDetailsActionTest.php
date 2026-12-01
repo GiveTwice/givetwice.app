@@ -633,12 +633,9 @@ describe('FetchGiftDetailsAction', function () {
             fakeBolApi();
             $fetcher = Mockery::mock(ProductInfoFetcher::class);
             $fetcher->shouldNotReceive('fetchResult');
-            $images = Mockery::mock(ProcessGiftImageAction::class);
-            $images->shouldReceive('fromUrl')->with(Mockery::any(), 'https://media.s-bol.com/abc/848x1200.jpg')->once()->andReturn(true);
-            $images->shouldReceive('dispatchCompletedEvent')->once();
             Log::spy();
 
-            (new FetchGiftDetailsAction($gift))->setFetcher($fetcher)->handle($images);
+            (new FetchGiftDetailsAction($gift))->setFetcher($fetcher)->handle(mockImageAction(fromUrlSuccess: true));
 
             expect($gift->fresh())
                 ->fetch_status->toBe('completed')
@@ -694,11 +691,8 @@ describe('FetchGiftDetailsAction', function () {
         it('uses the photo from the product when bol has no larger one', function (mixed $media) {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/']);
             fakeBolApi(responses: ['api.bol.com/marketing/catalog/v1/products/*/media' => $media]);
-            $images = Mockery::mock(ProcessGiftImageAction::class);
-            $images->shouldReceive('fromUrl')->with(Mockery::any(), 'https://media.s-bol.com/abc/550x778.jpg')->once()->andReturn(true);
-            $images->shouldReceive('dispatchCompletedEvent')->once();
 
-            (new FetchGiftDetailsAction($gift))->handle($images);
+            (new FetchGiftDetailsAction($gift))->handle(mockImageAction(fromUrlSuccess: true));
 
             expect($gift->fresh())->fetch_status->toBe('completed')
                 ->original_image_url->toBe('https://media.s-bol.com/abc/550x778.jpg');
