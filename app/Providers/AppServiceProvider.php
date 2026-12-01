@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Http\Responses\RegisterResponse;
+use App\Support\ShopApis\BolShopApi;
+use App\Support\ShopApis\ShopApis;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Contracts\RegisterResponse as RegisterResponseContract;
@@ -25,6 +28,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(RegisterResponseContract::class, RegisterResponse::class);
+
+        $this->app->bind(ShopApis::class, fn (Application $app): ShopApis => new ShopApis([
+            $app->make(BolShopApi::class),
+        ]));
     }
 
     /**

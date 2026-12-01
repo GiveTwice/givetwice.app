@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Support\ShopApis;
 
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\ProductInfo;
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\TransportAttempt;
@@ -10,6 +10,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use InvalidArgumentException;
 
 /**
  * Fetches product details for a bol.com link through bol's Marketing Catalog API.
@@ -17,27 +18,27 @@ use Illuminate\Support\Facades\Http;
  * bol.com blocks every request to its website from a data centre, including our proxy and Firecrawl.
  * Its affiliate API answers from anywhere, with the same title, price and photo as the product page.
  */
-class BolProductFetcher
+class BolShopApi implements ShopApi
 {
-    public function isConfigured(): bool
+    /**
+     * Only product pages have a bol product id. A search page or a category page goes through the normal fetch.
+     */
+    public function supports(string $url): bool
     {
         if (blank(config('services.bol.client_id'))) {
             return false;
         }
 
-        return filled(config('services.bol.client_secret'));
+        if (blank(config('services.bol.client_secret'))) {
+            return false;
+        }
+
+        return $this->productPage($url) !== null;
     }
 
-    /**
-     * Returns null when the URL is not a bol.com product page, so the caller fetches it the normal way.
-     */
-    public function fetch(string $url): ?ProductInfo
+    public function fetch(string $url): ProductInfo
     {
-        $page = $this->productPage($url);
-
-        if ($page === null) {
-            return null;
-        }
+        $page = $this->productPage($url) ?? throw new InvalidArgumentException("Not a bol.com product page: {$url}");
 
         $started = microtime(true);
 

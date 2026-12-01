@@ -3,8 +3,8 @@
 namespace App\Actions;
 
 use App\Models\Gift;
-use App\Support\BolProductFetcher;
 use App\Support\FirecrawlProductFetcher;
+use App\Support\ShopApis\ShopApis;
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\ProductInfo;
 use GiveTwice\ProductInfoFetcher\DataTransferObjects\TransportAttempt;
 use GiveTwice\ProductInfoFetcher\Enum\FetchOutcome;
@@ -48,7 +48,7 @@ class FetchGiftDetailsAction implements ShouldQueue
         $this->gift->update(['fetch_status' => 'fetching']);
 
         try {
-            $product = $this->fetchFromBolApi() ?? $this->fetchFromShop();
+            $product = $this->fetchFromShopApi() ?? $this->fetchFromShopPage();
 
             if ($product->outcome === FetchOutcome::Success
                 || ($product->outcome === FetchOutcome::Consent && $product->hasProductData())) {
@@ -89,20 +89,14 @@ class FetchGiftDetailsAction implements ShouldQueue
     }
 
     /**
-     * Returns null for a link that is not a bol.com product page, or when we have no bol API credentials.
+     * Returns null when no shop API can answer for this link.
      */
-    private function fetchFromBolApi(): ?ProductInfo
+    private function fetchFromShopApi(): ?ProductInfo
     {
-        $bol = app(BolProductFetcher::class);
-
-        if (! $bol->isConfigured()) {
-            return null;
-        }
-
-        return $bol->fetch($this->gift->url);
+        return app(ShopApis::class)->for($this->gift->url)?->fetch($this->gift->url);
     }
 
-    private function fetchFromShop(): ProductInfo
+    private function fetchFromShopPage(): ProductInfo
     {
         $fetcher = $this->getFetcher();
         $product = $fetcher->fetchResult();
