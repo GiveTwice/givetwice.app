@@ -769,12 +769,14 @@ describe('FetchGiftDetailsAction', function () {
 
         it('asks for a new access token after bol rejects the old one', function () {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/']);
-            Http::fakeSequence('login.bol.com/token*')
-                ->push(['access_token' => 'expired-token', 'expires_in' => 299])
-                ->push(['access_token' => 'fresh-token', 'expires_in' => 299]);
-            fakeBolApi(responses: ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::sequence()
-                ->push(null, 401)
-                ->push(['ean' => '9789002279998'])]);
+            fakeBolApi(responses: [
+                'login.bol.com/token*' => Http::sequence()
+                    ->push(['access_token' => 'expired-token', 'expires_in' => 299])
+                    ->push(['access_token' => 'fresh-token', 'expires_in' => 299]),
+                'api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::sequence()
+                    ->push(null, 401)
+                    ->push(['ean' => '9789002279998']),
+            ]);
 
             expect(fn () => (new FetchGiftDetailsAction($gift))->handle(mockImageAction()))->toThrow(RuntimeException::class);
             (new FetchGiftDetailsAction($gift))->handle(mockImageAction());
