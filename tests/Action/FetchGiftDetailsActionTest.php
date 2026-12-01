@@ -688,9 +688,10 @@ describe('FetchGiftDetailsAction', function () {
             foreach (range(1, 2) as $i) {
                 $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => "https://www.bol.com/be/nl/p/product-{$i}/930000011622124{$i}/"]);
                 (new FetchGiftDetailsAction($gift))->handle(mockImageAction());
+                expect($gift->fresh()->fetch_status)->toBe('completed');
             }
 
-            Http::assertSentCount(7);
+            expect(Http::recorded(fn ($request): bool => str_contains($request->url(), 'login.bol.com')))->toHaveCount(1);
         });
 
         it('uses the photo from the product when bol has no larger one', function (mixed $media) {
