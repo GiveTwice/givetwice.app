@@ -23,8 +23,8 @@ class FirecrawlProductFetcher
         $started = microtime(true);
 
         try {
-            // Horizon stops a fetch job after 120 seconds. Our own fetch can already take 40 of those,
-            // and the photo downloads come after this call. So Firecrawl gets 45 seconds, and we wait 50 for its answer.
+            // Horizon stops a fetch job after 120 seconds, and the photo downloads come after this call.
+            // So Firecrawl gets 45 seconds, and we wait 50 for its answer.
             $response = Http::withToken(config('services.firecrawl.key'))
                 ->acceptJson()
                 ->timeout(50)
