@@ -85,7 +85,7 @@ class FetchGiftDetailsAction implements ShouldQueue
         $imageAction->dispatchCompletedEvent($this->gift);
 
         if ($this->needsFirecrawl($product)) {
-            self::dispatch($this->gift, viaFirecrawl: true);
+            $this->startFirecrawl();
         }
     }
 
@@ -115,15 +115,29 @@ class FetchGiftDetailsAction implements ShouldQueue
      */
     private function needsFirecrawl(ProductInfo $product): bool
     {
-        if (blank(config('services.firecrawl.key'))) {
-            return false;
-        }
-
         if ($product->outcome === FetchOutcome::Consent) {
             return ! $product->hasProductData();
         }
 
         return in_array($product->outcome, [FetchOutcome::Blocked, FetchOutcome::Incomplete], true);
+    }
+
+    /**
+     * Starts the Firecrawl run in the background.
+     * A link that a shop API answers is left alone. The API already gave the shop's own answer,
+     * and Firecrawl would only pay to scrape the same shop.
+     */
+    private function startFirecrawl(): void
+    {
+        if (blank(config('services.firecrawl.key'))) {
+            return;
+        }
+
+        if (app(ShopApis::class)->for($this->gift->url) !== null) {
+            return;
+        }
+
+        self::dispatch($this->gift, viaFirecrawl: true);
     }
 
     private function logAttempt(?ProductInfo $product, string $status, float $started): void
@@ -373,9 +387,7 @@ class FetchGiftDetailsAction implements ShouldQueue
 
         app(ProcessGiftImageAction::class)->dispatchCompletedEvent($this->gift);
 
-        if (filled(config('services.firecrawl.key'))) {
-            self::dispatch($this->gift, viaFirecrawl: true);
-        }
+        $this->startFirecrawl();
     }
 
     private function tryAddImageFromUrls(ProcessGiftImageAction $imageAction, array $imageUrls): void

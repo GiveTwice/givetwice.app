@@ -605,6 +605,18 @@ describe('FetchGiftDetailsAction', function () {
             expect($gift->fresh())->fetch_status->toBe('failed');
         });
 
+        it('leaves a link that a shop API answers to that API', function () {
+            config(['services.bol.client_id' => 'bol-id', 'services.bol.client_secret' => 'bol-secret']);
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/']);
+            fakeBolApi(['offer' => null]);
+            SlackAlert::shouldReceive('message')->once();
+
+            (new FetchGiftDetailsAction($gift))->handle(mockImageAction());
+            (new FetchGiftDetailsAction($gift))->failed(new RuntimeException('Product fetch: error'));
+
+            Queue::assertNotPushed(FetchGiftDetailsAction::class, fn (FetchGiftDetailsAction $job): bool => $job->viaFirecrawl);
+        });
+
         it('starts Firecrawl after the last retry of an error', function () {
             $gift = Gift::factory()->fetching()->for(User::factory())->create();
             SlackAlert::shouldReceive('message')->once();
