@@ -126,6 +126,12 @@ describe('FetchGiftDetailsAction', function () {
 
             Queue::assertPushedOn('fetch', FetchGiftDetailsAction::class);
         });
+
+        it('runs a job queued before the Firecrawl flag existed as an ordinary fetch', function () {
+            $job = (new ReflectionClass(FetchGiftDetailsAction::class))->newInstanceWithoutConstructor();
+
+            expect($job->viaFirecrawl)->toBeFalse()->and($job->tries())->toBe(4);
+        });
     });
 
     describe('successful fetch', function () {

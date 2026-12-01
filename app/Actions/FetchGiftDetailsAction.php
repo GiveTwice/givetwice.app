@@ -31,10 +31,16 @@ class FetchGiftDetailsAction implements ShouldQueue
 
     private ?ProductInfoFetcher $fetcher = null;
 
-    public function __construct(
-        public readonly Gift $gift,
-        public readonly bool $viaFirecrawl = false,
-    ) {}
+    /**
+     * Says whether this run only tries Firecrawl. A job queued before this flag existed has no
+     * value for it in its payload, and unserializing skips the constructor, so it defaults here.
+     */
+    public bool $viaFirecrawl = false;
+
+    public function __construct(public readonly Gift $gift, bool $viaFirecrawl = false)
+    {
+        $this->viaFirecrawl = $viaFirecrawl;
+    }
 
     /**
      * Gives the Firecrawl run a single try, because every Firecrawl call is paid.
