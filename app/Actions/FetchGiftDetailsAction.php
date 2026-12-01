@@ -217,6 +217,8 @@ class FetchGiftDetailsAction implements ShouldQueue
      * Says whether the result completes the gift.
      * Gift cards, sold-out products and pages that hide their price have no price.
      * Their name and photo are still worth keeping.
+     * Such a page needs a photo or a description, and a name other than the shop's own.
+     * A storefront or a bare error page has neither.
      */
     private function completesGift(ProductInfo $product): bool
     {
@@ -228,7 +230,17 @@ class FetchGiftDetailsAction implements ShouldQueue
             return false;
         }
 
-        return filled($product->name);
+        if (blank($product->imageUrl ?: $product->description)) {
+            return false;
+        }
+
+        if (blank($product->name)) {
+            return false;
+        }
+
+        $shop = Str::of((string) parse_url($this->gift->url, PHP_URL_HOST))->beforeLast('.')->afterLast('.')->lower();
+
+        return ! $shop->exactly(Str::lower(trim($product->name)));
     }
 
     /**

@@ -421,6 +421,7 @@ describe('FetchGiftDetailsAction', function () {
             'consent' => [200, '<h1>Before you continue</h1>', 'consent'],
             'not found' => [404, '<title>Not found</title>', 'removed'],
             'gone' => [410, '<title>Gone</title>', 'removed'],
+            'storefront' => [200, '<title>Welcome to our storefront</title>', 'incomplete'],
         ]);
 
         it('keeps the name and photo of a product page without a price', function () {
@@ -433,6 +434,18 @@ describe('FetchGiftDetailsAction', function () {
             expect($gift->fresh())->fetch_status->toBe('completed')->title->toBe('Cadeaubon')
                 ->description->toBe('Kies zelf het bedrag.')->price_in_cents->toBeNull()
                 ->original_image_url->toBe('https://shop.example/bon.jpg')->fetch_error->toBeNull();
+        });
+
+        it('does not keep a page without a price that only names the shop', function () {
+            $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.zalando.be/rayi-small-wallet-beige-ab1234.html', 'title' => 'My wish']);
+            $product = new ProductInfo(name: 'Zalando', imageUrl: 'https://www.zalando.be/logo.png', finalUrl: $gift->url, httpStatus: 200, outcome: FetchOutcome::Incomplete);
+            $images = Mockery::mock(ProcessGiftImageAction::class);
+            $images->shouldNotReceive('fromUrl');
+            $images->shouldReceive('dispatchCompletedEvent')->once();
+
+            (new FetchGiftDetailsAction($gift))->setFetcher(mockFetcher($product))->handle($images);
+
+            expect($gift->fresh())->fetch_status->toBe('failed')->title->toBe('My wish');
         });
 
         it('ignores a page without a price that is not the page the link asked for', function (string $finalUrl) {
