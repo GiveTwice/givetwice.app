@@ -19,8 +19,10 @@ interface ShopApi
     public function supports(string $url): bool;
 
     /**
-     * Only called for a link that supports() accepted.
-     * An Error outcome makes the fetch job try again. Any other outcome without product data marks the gift as failed.
+     * Fetches the product details for a link that supports() accepted.
+     * Return Success only when hasProductData() is true, because Success marks the gift as completed.
+     * Return Error when a later try might work. The fetch job then tries again.
+     * Any other outcome marks the gift as failed.
      */
     public function fetch(string $url): ProductInfo;
 }
