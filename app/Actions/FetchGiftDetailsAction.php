@@ -105,14 +105,15 @@ class FetchGiftDetailsAction implements ShouldQueue
     {
         $started = microtime(true);
         $product = app(FirecrawlProductFetcher::class)->fetch($this->gift->url, $this->gift->user->preferredLocale());
-        $status = $product->outcome === FetchOutcome::Success ? 'completed' : 'unchanged';
-        $this->logAttempt($product, $status, $started);
 
         if ($product->outcome !== FetchOutcome::Success) {
+            $this->logAttempt($product, 'unchanged', $started);
+
             return;
         }
 
         $this->applyProduct($product, $imageAction);
+        $this->logAttempt($product, 'completed', $started);
         $imageAction->dispatchCompletedEvent($this->gift);
     }
 
