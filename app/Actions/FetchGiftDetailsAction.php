@@ -228,7 +228,12 @@ class FetchGiftDetailsAction implements ShouldQueue
 
         $product = $this->markChallengePages($this->createDirectFetcher()->fetchResult());
         $product->attempts = array_map(fn (TransportAttempt $attempt): TransportAttempt => new TransportAttempt(
-            'direct', $attempt->statusCode, $attempt->finalUrl, $attempt->durationMs, $attempt->timedOut, $attempt->error,
+            transport: 'direct',
+            statusCode: $attempt->statusCode,
+            finalUrl: $attempt->finalUrl,
+            durationMs: $attempt->durationMs,
+            timedOut: $attempt->timedOut,
+            error: $attempt->error,
         ), $product->attempts);
 
         return $product;
