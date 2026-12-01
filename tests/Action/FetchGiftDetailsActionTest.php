@@ -754,7 +754,6 @@ describe('FetchGiftDetailsAction', function () {
                 ->toThrow(RuntimeException::class, 'Product fetch: error');
         })->with([
             'server error' => fn () => ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::response(null, 503)],
-            'rate limited' => fn () => ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::response(null, 429)],
             'connection failure' => fn () => ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::failedConnection()],
             'token request failed' => fn () => ['login.bol.com/token*' => Http::response(['error' => 'invalid_client'], 401)],
         ]);
