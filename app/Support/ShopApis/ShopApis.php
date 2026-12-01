@@ -14,12 +14,6 @@ class ShopApis
 
     public function for(string $url): ?ShopApi
     {
-        foreach ($this->apis as $api) {
-            if ($api->supports($url)) {
-                return $api;
-            }
-        }
-
-        return null;
+        return collect($this->apis)->first(fn (ShopApi $api): bool => $api->supports($url));
     }
 }
