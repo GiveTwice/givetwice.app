@@ -60,8 +60,7 @@ class FetchGiftDetailsAction implements ShouldQueue
         try {
             $product = $this->fetchFromShopApi() ?? $this->fetchFromShopPage();
 
-            if ($this->completesGift($product)
-                || ($product->outcome === FetchOutcome::Consent && $product->hasProductData())) {
+            if ($this->keepsDetails($product)) {
                 $this->applyProduct($product, $imageAction);
                 $status = $this->completesGift($product) ? 'completed' : 'failed';
             } else {
@@ -230,6 +229,23 @@ class FetchGiftDetailsAction implements ShouldQueue
         }
 
         return filled($product->name);
+    }
+
+    /**
+     * Says whether the gift takes the result's details, also when they do not complete it.
+     * A consent wall can still hold the full product. Its details are kept, but the gift stays failed.
+     */
+    private function keepsDetails(ProductInfo $product): bool
+    {
+        if ($this->completesGift($product)) {
+            return true;
+        }
+
+        if ($product->outcome !== FetchOutcome::Consent) {
+            return false;
+        }
+
+        return $product->hasProductData();
     }
 
     /**
