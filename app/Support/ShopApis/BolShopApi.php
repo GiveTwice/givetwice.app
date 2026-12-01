@@ -74,7 +74,7 @@ class BolShopApi implements ShopApi
         }
 
         $imageUrl = $response->json('image.url');
-        $imageUrls = collect([$this->largestPhoto($catalog, $ean), $imageUrl])
+        $imageUrls = collect([$this->largestPhotoUrl($catalog, $ean), $imageUrl])
             ->filter(fn (mixed $photo): bool => is_string($photo))
             ->unique()
             ->values()
@@ -83,7 +83,7 @@ class BolShopApi implements ShopApi
 
         $product = new ProductInfo(
             name: trim((string) $response->json('title')) ?: null,
-            description: $this->text($response->json('description')),
+            description: $this->plainText($response->json('description')),
             url: $url,
             priceInCents: $this->priceInCents($response->json('offer.price')),
             priceCurrency: 'EUR',
@@ -106,7 +106,7 @@ class BolShopApi implements ShopApi
      * The product answer only holds a photo of 550 pixels. The media answer also has 1200 pixels,
      * which is sharper on the gift page. Without it, the 550 pixel photo is still good enough.
      */
-    private function largestPhoto(PendingRequest $catalog, string $ean): ?string
+    private function largestPhotoUrl(PendingRequest $catalog, string $ean): ?string
     {
         try {
             $response = $catalog->get("products/{$ean}/media");
@@ -215,7 +215,7 @@ class BolShopApi implements ShopApi
     /**
      * bol sends descriptions as HTML. A gift description is plain text.
      */
-    private function text(mixed $value): ?string
+    private function plainText(mixed $value): ?string
     {
         if (! is_string($value)) {
             return null;

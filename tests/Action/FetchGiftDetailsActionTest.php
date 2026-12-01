@@ -59,7 +59,7 @@ function firecrawlProduct(array $json, int $statusCode = 200, ?string $ogImage =
     ]];
 }
 
-function bolApi(array $product = [], array $responses = []): void
+function fakeBolApi(array $product = [], array $responses = []): void
 {
     Http::fake([
         'login.bol.com/token*' => Http::response(['access_token' => 'bol-token', 'token_type' => 'Bearer', 'expires_in' => 299]),
@@ -630,7 +630,7 @@ describe('FetchGiftDetailsAction', function () {
             $gift = Gift::factory()->pending()->for(User::factory())->create([
                 'url' => 'https://www.bol.com/be/nl/p/de-buurtpolitie-19-hotel-edelweiss/9300000116221247/',
             ]);
-            bolApi();
+            fakeBolApi();
             $fetcher = Mockery::mock(ProductInfoFetcher::class);
             $fetcher->shouldNotReceive('fetchResult');
             $images = Mockery::mock(ProcessGiftImageAction::class);
@@ -660,7 +660,7 @@ describe('FetchGiftDetailsAction', function () {
 
         it('keeps a title with a < sign whole', function () {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/']);
-            bolApi(['title' => 'USB-C kabel <1m']);
+            fakeBolApi(['title' => 'USB-C kabel <1m']);
 
             (new FetchGiftDetailsAction($gift))->handle(mockImageAction());
 
@@ -669,7 +669,7 @@ describe('FetchGiftDetailsAction', function () {
 
         it('asks for the country and language of the link', function (string $path, string $country, string $language) {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => "https://www.bol.com{$path}"]);
-            bolApi();
+            fakeBolApi();
 
             (new FetchGiftDetailsAction($gift))->handle(mockImageAction());
 
@@ -683,7 +683,7 @@ describe('FetchGiftDetailsAction', function () {
         ]);
 
         it('reuses one access token for several gifts', function () {
-            bolApi();
+            fakeBolApi();
 
             foreach (range(1, 2) as $i) {
                 $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => "https://www.bol.com/be/nl/p/product-{$i}/930000011622124{$i}/"]);
@@ -695,7 +695,7 @@ describe('FetchGiftDetailsAction', function () {
 
         it('uses the photo from the product when bol has no larger one', function (mixed $media) {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/']);
-            bolApi(responses: ['api.bol.com/marketing/catalog/v1/products/*/media' => $media]);
+            fakeBolApi(responses: ['api.bol.com/marketing/catalog/v1/products/*/media' => $media]);
             $images = Mockery::mock(ProcessGiftImageAction::class);
             $images->shouldReceive('fromUrl')->with(Mockery::any(), 'https://media.s-bol.com/abc/550x778.jpg')->once()->andReturn(true);
             $images->shouldReceive('dispatchCompletedEvent')->once();
@@ -740,7 +740,7 @@ describe('FetchGiftDetailsAction', function () {
 
         it('fails without retrying when bol has no such product or it has no price', function (array $product, array $responses, string $outcome) {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/', 'title' => 'My wish']);
-            bolApi($product, $responses);
+            fakeBolApi($product, $responses);
             $fetcher = Mockery::mock(ProductInfoFetcher::class);
             $fetcher->shouldNotReceive('fetchResult');
 
@@ -755,7 +755,7 @@ describe('FetchGiftDetailsAction', function () {
 
         it('retries when the bol API fails', function (array $responses) {
             $gift = Gift::factory()->pending()->for(User::factory())->create(['url' => 'https://www.bol.com/be/nl/p/product/9300000116221247/']);
-            bolApi(responses: $responses);
+            fakeBolApi(responses: $responses);
 
             expect(fn () => (new FetchGiftDetailsAction($gift))->handle(mockImageAction()))
                 ->toThrow(RuntimeException::class, 'Product fetch: error');
@@ -771,7 +771,7 @@ describe('FetchGiftDetailsAction', function () {
             Http::fakeSequence('login.bol.com/token*')
                 ->push(['access_token' => 'expired-token', 'expires_in' => 299])
                 ->push(['access_token' => 'fresh-token', 'expires_in' => 299]);
-            bolApi(responses: ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::sequence()
+            fakeBolApi(responses: ['api.bol.com/marketing/catalog/v1/products/*/to-ean' => Http::sequence()
                 ->push(null, 401)
                 ->push(['ean' => '9789002279998'])]);
 
