@@ -185,7 +185,7 @@ class FetchGiftDetailsAction implements ShouldQueue
         $direct = $this->fetchDirectly();
 
         if ($direct === null) {
-            return $this->fetchWithFallbacks();
+            return $this->retryFromHome($this->fetchWithFallbacks());
         }
 
         if (! in_array($direct->outcome, [FetchOutcome::Blocked, FetchOutcome::Error], true)) {
@@ -195,7 +195,53 @@ class FetchGiftDetailsAction implements ShouldQueue
         $product = $this->fetchWithFallbacks();
         $product->attempts = [...$direct->attempts, ...$product->attempts];
 
-        return $product;
+        return $this->retryFromHome($product);
+    }
+
+    /**
+     * Tries the link once more through the proxy at home, when the shop blocked every other route.
+     * Some shops block every data-centre address, our proxy's included, but serve a home connection.
+     * When the home route gets no further, the earlier result stays, so a home outage never turns
+     * a blocked link into a retried error.
+     */
+    private function retryFromHome(ProductInfo $product): ProductInfo
+    {
+        if ($product->outcome !== FetchOutcome::Blocked) {
+            return $product;
+        }
+
+        if (blank(config('services.gift_fetcher.home_proxy'))) {
+            return $product;
+        }
+
+        $home = $this->markChallengePages($this->createHomeFetcher()->fetchResult());
+        $attempts = [...$product->attempts, ...$this->relabelled($home->attempts, 'home')];
+
+        if (in_array($home->outcome, [FetchOutcome::Blocked, FetchOutcome::Error], true)) {
+            $product->attempts = $attempts;
+
+            return $product;
+        }
+
+        $home->attempts = $attempts;
+
+        return $home;
+    }
+
+    /**
+     * @param  array<TransportAttempt>  $attempts
+     * @return array<TransportAttempt>
+     */
+    private function relabelled(array $attempts, string $transport): array
+    {
+        return array_map(fn (TransportAttempt $attempt): TransportAttempt => new TransportAttempt(
+            transport: $transport,
+            statusCode: $attempt->statusCode,
+            finalUrl: $attempt->finalUrl,
+            durationMs: $attempt->durationMs,
+            timedOut: $attempt->timedOut,
+            error: $attempt->error,
+        ), $attempts);
     }
 
     /**
@@ -245,14 +291,7 @@ class FetchGiftDetailsAction implements ShouldQueue
         }
 
         $product = $this->markChallengePages($this->createDirectFetcher()->fetchResult());
-        $product->attempts = array_map(fn (TransportAttempt $attempt): TransportAttempt => new TransportAttempt(
-            transport: 'direct',
-            statusCode: $attempt->statusCode,
-            finalUrl: $attempt->finalUrl,
-            durationMs: $attempt->durationMs,
-            timedOut: $attempt->timedOut,
-            error: $attempt->error,
-        ), $product->attempts);
+        $product->attempts = $this->relabelled($product->attempts, 'direct');
 
         return $product;
     }
@@ -462,6 +501,15 @@ class FetchGiftDetailsAction implements ShouldQueue
         }
 
         return $fetcher;
+    }
+
+    /**
+     * Keeps the PublicHostsOnly client, so links to private addresses are refused before they reach
+     * the home connection. The tailnet's ACL refuses the home network itself as well.
+     */
+    protected function createHomeFetcher(): ProductInfoFetcher
+    {
+        return $this->createDirectFetcher()->enableHeadlessFallback()->viaProxy(config('services.gift_fetcher.home_proxy'));
     }
 
     protected function createDirectFetcher(): ProductInfoFetcher
