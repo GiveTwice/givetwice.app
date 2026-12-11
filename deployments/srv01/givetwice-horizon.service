@@ -1,0 +1,19 @@
+# Installed as /etc/systemd/system/givetwice-horizon.service by install.sh.
+# A deploy runs `php artisan horizon:terminate`. Horizon then finishes its running jobs
+# and exits, and systemd starts it again from the new `current` release.
+[Unit]
+Description=GiveTwice Horizon queue workers
+After=network.target mysql.service redis-server.service
+
+[Service]
+User=givetwice
+Group=givetwice
+WorkingDirectory=/home/givetwice/givetwice.app/current
+ExecStart=/usr/bin/php8.5 /home/givetwice/givetwice.app/current/artisan horizon
+Restart=always
+RestartSec=3
+# Longer than Horizon's 120-second job timeout, so a stop lets a running job finish.
+TimeoutStopSec=130
+
+[Install]
+WantedBy=multi-user.target

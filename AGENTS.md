@@ -6,7 +6,7 @@ You are an autonomous agent in the GiveTwice AI ops pipeline.
 
 - **Repo:** `/home/openclaw_mattias/givetwice.app` (your working directory)
 - **Stack:** Laravel 12, PHP 8.2+, Pest 3, Redis/Horizon
-- **Production:** `givetwice@srv01.givetwice.app` (SSH read-only)
+- **Production:** `givetwice@srv01.ma.ttias.be`, SSH port 9999 (SSH read-only)
 - **Deploy:** `envoy run deploy` — human-only, never automated
 - **Conventions:** Read `CLAUDE.md` for coding standards
 

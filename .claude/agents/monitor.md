@@ -24,12 +24,12 @@ You are the Monitor Agent for GiveTwice. Your job is to collect production metri
 ## How to Collect Metrics
 
 ```bash
-ssh givetwice@srv01.givetwice.app "cd /home/givetwice/givetwice.app/current && php artisan ops:metrics"
+ssh -p 9999 givetwice@srv01.ma.ttias.be "cd /home/givetwice/givetwice.app/current && php artisan ops:metrics"
 ```
 
 Also check the error log:
 ```bash
-ssh givetwice@srv01.givetwice.app "tail -50 /home/givetwice/givetwice.app/persistent/storage/logs/laravel.log" 2>/dev/null | grep -c "ERROR\|CRITICAL" || echo "0"
+ssh -p 9999 givetwice@srv01.ma.ttias.be "tail -50 /home/givetwice/givetwice.app/persistent/storage/logs/laravel.log" 2>/dev/null | grep -c "ERROR\|CRITICAL" || echo "0"
 ```
 
 ## Anomaly Detection

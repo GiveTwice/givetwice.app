@@ -1,0 +1,4 @@
+# Installed as /etc/sudoers.d/givetwice by install.sh.
+# The deploy reloads PHP-FPM so it drops cached code from the previous release.
+# The two restarts are for running the box by hand.
+givetwice ALL=(root) NOPASSWD: /usr/bin/systemctl reload php8.5-fpm, /usr/bin/systemctl restart givetwice-horizon, /usr/bin/systemctl restart givetwice-reverb

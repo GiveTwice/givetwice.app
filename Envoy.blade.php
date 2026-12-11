@@ -14,7 +14,7 @@
     }
 @endsetup
 
-@servers(['local' => '127.0.0.1', 'remote' => '-A givetwice@srv01.givetwice.app'])
+@servers(['local' => '127.0.0.1', 'remote' => '-A -p 9999 givetwice@srv01.ma.ttias.be'])
 
 @story('deploy')
     startDeployment
@@ -88,9 +88,6 @@
     cd {{ $newReleaseDir }};
     composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev --no-progress --no-scripts
     php artisan package:discover --no-interaction -q
-
-    # Install Octane FrankenPHP worker script
-    php artisan octane:install --server=frankenphp --no-interaction
 @endtask
 
 @task('installYarnDependencies', ['on' => 'remote'])
@@ -166,11 +163,14 @@
 
     cd {{ $currentDir }}
 
-    # Restart Octane workers
-    sudo /usr/bin/systemctl restart givetwice-octane
+    # PHP-FPM keeps compiled code in OPcache, so it drops the previous release on reload
+    sudo /usr/bin/systemctl reload php8.5-fpm
 
-    # Restart Horizon and Reverb via supervisor
-    sudo /usr/bin/supervisorctl restart all
+    # Horizon finishes its running jobs and exits; systemd starts it from the new release
+    php artisan horizon:terminate
+
+    # Reverb exits as well and systemd starts it again
+    php artisan reverb:restart
 @endtask
 
 @task('cleanOldReleases', ['on' => 'remote'])
@@ -208,6 +208,7 @@
     # Generate sitemap
     php artisan sitemap:generate
 
-    php artisan octane:reload || true
-    sudo /usr/bin/supervisorctl restart all
+    sudo /usr/bin/systemctl reload php8.5-fpm
+    php artisan horizon:terminate
+    php artisan reverb:restart
 @endtask
