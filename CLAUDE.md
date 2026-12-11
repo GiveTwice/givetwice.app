@@ -51,7 +51,7 @@ Pick the layout from what the page is, never by hand per page. Measured at 1440p
 ## Production Access (read-only)
 
 ```bash
-ssh givetwice@srv01.givetwice.app
+ssh -p 9999 givetwice@srv01.ma.ttias.be
 # App root: /home/givetwice/givetwice.app/current/
 # Logs: /home/givetwice/givetwice.app/persistent/storage/logs/laravel.log
 # Metrics: php artisan ops:metrics (outputs JSON)

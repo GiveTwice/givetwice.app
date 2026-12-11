@@ -1,0 +1,2 @@
+# Installed as /etc/cron.d/givetwice by install.sh: the Laravel scheduler, every minute.
+* * * * * givetwice /usr/bin/php8.5 /home/givetwice/givetwice.app/current/artisan schedule:run > /dev/null 2>&1

@@ -12,7 +12,7 @@ GiveTwice is built on a simple idea: **gifting that gives back**. When someone b
 
 - **Backend:** Laravel 12, PHP 8.4, MySQL
 - **Frontend:** Blade templates, Tailwind CSS v4, Alpine.js
-- **App server:** Laravel Octane + FrankenPHP (high-performance)
+- **App server:** Caddy + PHP-FPM in production (see `deployments/srv01/`), Octane for local development
 - **Queue:** Laravel Horizon + Redis
 - **WebSockets:** Laravel Reverb (real-time updates)
 - **Auth:** Laravel Fortify + Socialite (Google/Facebook OAuth)

@@ -1,0 +1,17 @@
+# Installed as /etc/systemd/system/givetwice-reverb.service by install.sh.
+# A deploy runs `php artisan reverb:restart`. Reverb then exits, and systemd starts it
+# again from the new `current` release.
+[Unit]
+Description=GiveTwice Reverb WebSocket server
+After=network.target redis-server.service
+
+[Service]
+User=givetwice
+Group=givetwice
+WorkingDirectory=/home/givetwice/givetwice.app/current
+ExecStart=/usr/bin/php8.5 /home/givetwice/givetwice.app/current/artisan reverb:start --host=127.0.0.1 --port=6001
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
