@@ -164,8 +164,8 @@ All user-facing text uses `__()` for translations. When adding new strings:
 ### Adding a new language
 
 1. Add the locale to `app/Enums/SupportedLocale.php`
-2. Run `php artisan lang:add <locale>`
-3. Copy `lang/en.json` to `lang/<locale>.json` and translate
+2. Copy `lang/en.json` to `lang/<locale>.json` and translate it
+3. Copy the `lang/en/` folder to `lang/<locale>/` and translate the PHP files in it
 
 ### Key directories
 
