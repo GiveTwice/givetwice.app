@@ -8,7 +8,6 @@
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.5",
-        "chokidar": "^6.0.0",
         "concurrently": "^10.0.7",
         "laravel-echo": "^2.6.3",
         "laravel-vite-plugin": "^3.2.1",

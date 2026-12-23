@@ -45,10 +45,7 @@ GEMINI.md
 JULES.md
 AGENTS.md
 .aiignore
-frankenphp
-frankenphp-worker.php
 .mcp.json
-boost.json
 .chief/
 .gstack/
 
