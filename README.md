@@ -12,7 +12,7 @@ GiveTwice is built on a simple idea: **gifting that gives back**. When someone b
 
 - **Backend:** Laravel 12, PHP 8.4, MySQL
 - **Frontend:** Blade templates, Tailwind CSS v4, Alpine.js
-- **App server:** Caddy + PHP-FPM in production (see `deployments/srv01/`), Octane for local development
+- **App server:** Caddy + PHP-FPM in production (see `deployments/srv01/`)
 - **Queue:** Laravel Horizon + Redis
 - **WebSockets:** Laravel Reverb (real-time updates)
 - **Auth:** Laravel Fortify + Socialite (Google/Facebook OAuth)
@@ -108,10 +108,10 @@ yarn build
 composer dev
 
 # Or start individually:
-php artisan octane:start --watch  # App server with hot reload
-php artisan horizon               # Queue workers
-php artisan reverb:start          # WebSocket server
-yarn dev                          # Vite dev server
+PHP_CLI_SERVER_WORKERS=4 php artisan serve  # App server (OG images need more than one worker)
+php artisan horizon                         # Queue workers
+php artisan reverb:start                    # WebSocket server
+yarn dev                                    # Vite dev server
 ```
 
 ### Test users
